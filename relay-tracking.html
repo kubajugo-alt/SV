@@ -69,9 +69,7 @@
     padding-block: 12px; display: flex; align-items: center; gap: 12px;
   }
   .logo { display: flex; align-items: center; gap: 9px; font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: -.02em; color: var(--fg); }
-  .mark { width: 30px; height: 30px; flex: none; }
-  .mark rect { fill: var(--brand); }
-  .mark path { stroke: var(--accent); }
+  .mark { width: 30px; height: 30px; flex: none; border-radius: 8px; }
   .bar-spacer { flex: 1; }
   .help { color: var(--fg-soft); font-size: .82rem; text-decoration: none; font-weight: 500; }
   .help:hover { color: var(--fg); }
@@ -204,9 +202,19 @@
 <header class="bar">
   <div class="bar-in">
     <span class="logo">
-      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
-        <rect x="2" y="2" width="28" height="28" rx="8"/>
-        <path d="M9 21 L15 11 L19 17 L23 11" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="0" y="0" width="48" height="48" rx="11" fill="#0a0e14"/>
+        <g fill="#fff">
+          <circle cx="8" cy="8" r="3.6"/><circle cx="40" cy="8" r="3.6"/>
+          <circle cx="8" cy="40" r="3.6"/><circle cx="40" cy="40" r="3.6"/>
+          <circle cx="24" cy="24" r="3.9"/>
+          <circle cx="16" cy="16" r="2.7"/><circle cx="32" cy="16" r="2.7"/>
+          <circle cx="16" cy="32" r="2.7"/><circle cx="32" cy="32" r="2.7"/>
+          <circle cx="24" cy="8" r="1.6"/><circle cx="24" cy="40" r="1.6"/>
+          <circle cx="24" cy="16" r="1.6"/><circle cx="24" cy="32" r="1.6"/>
+          <circle cx="8" cy="24" r="1.6"/><circle cx="40" cy="24" r="1.6"/>
+          <circle cx="16" cy="24" r="1.6"/><circle cx="32" cy="24" r="1.6"/>
+        </g>
       </svg>
       Relay
     </span>
