@@ -235,7 +235,7 @@
     </div>
     <div class="hero-foot">
       <div class="hf"><span>Packages</span><b>4</b></div>
-      <div class="hf"><span>Total weight</span><b>59.8 kg</b></div>
+      <div class="hf"><span>Total weight</span><b>57.6 kg</b></div>
       <div class="hf"><span>Status</span><b>3 on van · 1 at station</b></div>
       <div class="hf"><span>Distance</span><b>1,283 mi</b></div>
     </div>
@@ -273,7 +273,7 @@
       </svg>
     </div>
     <div class="route-foot">
-      <span><b>Miami Hub, FL</b> → New York, NY 10027</span>
+      <span><b>Miami Hub, FL</b> → New York, NY 10036</span>
       <span class="dist" id="pDist"></span>
     </div>
     <div class="panel-body">
@@ -304,7 +304,7 @@
     </div>
     <div class="card">
       <h3>To</h3>
-      <div class="addr"><b>D. Alvarez</b><div>410 W 125th St, Apt 6B</div><div>New York, NY 10027</div></div>
+      <div class="addr"><b>Standard Chartered</b><div>3 Bryant Park, Floor 37</div><div>New York, NY 10036</div></div>
     </div>
   </div>
 
@@ -346,17 +346,17 @@
     function ofd(time) { return [{ t: 'Out for delivery', p: 'New York, NY', time: time, now: true }].concat(TRUNK); }
 
     var PKGS = [
-      { trk: 'RLY 5582 0094 0001', wt: '15.1 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
+      { trk: 'RLY 5582 0094 0001', wt: '14.6 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
         status: 'Out for delivery', chip: 'go', active: 5, eta: '2:30 – 4:30 PM',
         dist: '3.1 mi away', events: ofd('Nov 30 · 7:48 AM') },
-      { trk: 'RLY 5582 0094 0002', wt: '14.8 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
+      { trk: 'RLY 5582 0094 0002', wt: '14.2 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
         status: 'Out for delivery', chip: 'go', active: 5, eta: '2:30 – 4:30 PM',
         dist: '3.1 mi away', events: ofd('Nov 30 · 7:48 AM') },
-      { trk: 'RLY 5582 0094 0003', wt: '15.3 kg', dim: '60 × 40 × 28 cm', contents: 'Shelving',
+      { trk: 'RLY 5582 0094 0003', wt: '14.9 kg', dim: '60 × 40 × 28 cm', contents: 'Shelving',
         status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
         dist: 'At Bronx, NY station',
         events: [{ t: 'Arrived at delivery station', p: 'Bronx, NY', time: 'Nov 30 · 6:02 AM', now: true }].concat(TRUNK.slice(1)) },
-      { trk: 'RLY 5582 0094 0004', wt: '14.6 kg', dim: '48 × 36 × 34 cm', contents: 'Signage',
+      { trk: 'RLY 5582 0094 0004', wt: '13.9 kg', dim: '48 × 36 × 34 cm', contents: 'Signage',
         status: 'Out for delivery', chip: 'go', active: 5, eta: '11:00 AM – 1:00 PM',
         dist: '1.4 mi away', events: ofd('Nov 30 · 6:55 AM') }
     ];
