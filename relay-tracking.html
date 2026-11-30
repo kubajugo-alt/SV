@@ -208,8 +208,6 @@
       Relay
     </span>
     <span class="bar-spacer"></span>
-    <a class="help" href="#support">Support</a>
-    <button class="theme-btn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle theme">◐</button>
   </div>
 </header>
 
@@ -316,7 +314,7 @@
       var saved = localStorage.getItem('relay-theme');
       if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
     } catch (e) {}
-    btn.addEventListener('click', function () {
+    if (btn) btn.addEventListener('click', function () {
       var next = current() === 'dark' ? 'light' : 'dark';
       root.setAttribute('data-theme', next);
       try { localStorage.setItem('relay-theme', next); } catch (e) {}
