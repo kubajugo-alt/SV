@@ -19,6 +19,7 @@
     --go-soft: #e4f4ec;
     --wait: #c98a12;
     --wait-soft: #faf0d8;
+    --bad: #c0392b;
     --rail: #c3cad4;
     --shadow: 0 1px 2px rgba(16,32,55,.06), 0 8px 24px rgba(16,32,55,.07);
     --mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -30,7 +31,7 @@
       --bg: #0d141f; --surface: #151e2c; --surface-2: #1d283a; --line: #27344a;
       --fg: #eef2f8; --fg-soft: #9fadc2; --fg-faint: #6b7b93;
       --accent: #ff9a2e; --accent-ink: #ffd9a8; --brand: #cfe0f2;
-      --go: #3fcf90; --go-soft: #123326; --wait: #e0a93a; --wait-soft: #332611; --rail: #2d3a52;
+      --go: #3fcf90; --go-soft: #123326; --wait: #e0a93a; --wait-soft: #332611; --bad: #ff6b6b; --rail: #2d3a52;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
       color-scheme: dark;
     }
@@ -39,7 +40,7 @@
     --bg: #0d141f; --surface: #151e2c; --surface-2: #1d283a; --line: #27344a;
     --fg: #eef2f8; --fg-soft: #9fadc2; --fg-faint: #6b7b93;
     --accent: #ff9a2e; --accent-ink: #ffd9a8; --brand: #cfe0f2;
-    --go: #3fcf90; --go-soft: #123326; --wait: #e0a93a; --wait-soft: #332611; --rail: #2d3a52;
+    --go: #3fcf90; --go-soft: #123326; --wait: #e0a93a; --wait-soft: #332611; --bad: #ff6b6b; --rail: #2d3a52;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
     color-scheme: dark;
   }
@@ -86,6 +87,8 @@
   :root[data-theme="dark"] .search button, :root:not([data-theme="light"]) .search button { color: #1a1205; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .search button { color: #1a1205; } }
   .search button:hover { filter: brightness(1.05); }
+  .search-err { color: var(--bad); font-size: .85rem; font-weight: 600; margin-top: 10px; display: flex; align-items: center; gap: 7px; }
+  .search-err::before { content: "⚠"; }
 
   /* --- shipment hero --- */
   .hero { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 22px; }
@@ -218,6 +221,7 @@
     <input id="trk" name="trk" value="RLY-SH 5582 0094" autocomplete="off" spellcheck="false" aria-label="Shipment number">
     <button type="submit">Track</button>
   </form>
+  <p class="search-err" id="searchErr" role="alert" hidden></p>
 
   <section class="hero" aria-label="Shipment status">
     <div class="hero-top">
@@ -418,9 +422,19 @@
 
     var form = document.getElementById('searchForm');
     var input = document.getElementById('trk');
+    var ORIG = 'RLYSH55820094';
+    var errEl = document.getElementById('searchErr');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       input.blur();
+      var norm = input.value.replace(/[\s-]/g, '').toUpperCase();
+      if (norm !== ORIG) {
+        errEl.textContent = 'No shipment found for that number. Check it and try again.';
+        errEl.hidden = false;
+        input.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 200, easing: 'ease-out' });
+        return;
+      }
+      errEl.hidden = true;
       document.querySelector('.hero').animate(
         [{ opacity: .4 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
     });
