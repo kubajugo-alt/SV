@@ -336,18 +336,18 @@
     function atStation(time) { return [{ t: 'Arrived at delivery station', p: 'Bronx, NY', time: time, now: true }].concat(TRUNK.slice(1)); }
 
     var PKGS = [
-      { trk: 'RLY 5582 0094 0001', wt: '13.4 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
+      { trk: 'RLY 5582 0094 0001', wt: '13.4 kg', dim: '52 × 38 × 30 cm', contents: 'Merchandise',
         status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
-        dist: 'At Bronx, NY station', events: atStation('Nov 30 · 5:20 AM') },
-      { trk: 'RLY 5582 0094 0002', wt: '12.8 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
+        dist: 'At Bronx, NY station', events: atStation('Nov 29 · 9:30 PM') },
+      { trk: 'RLY 5582 0094 0002', wt: '12.8 kg', dim: '52 × 38 × 30 cm', contents: 'Merchandise',
         status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
-        dist: 'At Bronx, NY station', events: atStation('Nov 30 · 5:20 AM') },
-      { trk: 'RLY 5582 0094 0003', wt: '14.6 kg', dim: '60 × 40 × 28 cm', contents: 'Shelving',
+        dist: 'At Bronx, NY station', events: atStation('Nov 29 · 9:30 PM') },
+      { trk: 'RLY 5582 0094 0003', wt: '14.6 kg', dim: '60 × 40 × 28 cm', contents: 'Merchandise',
         status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
-        dist: 'At Bronx, NY station', events: atStation('Nov 30 · 6:02 AM') },
-      { trk: 'RLY 5582 0094 0004', wt: '13.1 kg', dim: '48 × 36 × 34 cm', contents: 'Signage',
+        dist: 'At Bronx, NY station', events: atStation('Nov 29 · 10:12 PM') },
+      { trk: 'RLY 5582 0094 0004', wt: '13.1 kg', dim: '48 × 36 × 34 cm', contents: 'Merchandise',
         status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
-        dist: 'At Bronx, NY station', events: atStation('Nov 30 · 5:41 AM') }
+        dist: 'At Bronx, NY station', events: atStation('Nov 29 · 9:48 PM') }
     ];
 
     var STAGE_LABEL = { 4: 'At delivery station', 5: 'Out for delivery' };
