@@ -235,8 +235,8 @@
     </div>
     <div class="hero-foot">
       <div class="hf"><span>Packages</span><b>4</b></div>
-      <div class="hf"><span>Total weight</span><b>57.6 kg</b></div>
-      <div class="hf"><span>Status</span><b>3 on van · 1 at station</b></div>
+      <div class="hf"><span>Total weight</span><b>53.9 kg</b></div>
+      <div class="hf"><span>Status</span><b>4 at delivery station</b></div>
       <div class="hf"><span>Distance</span><b>1,283 mi</b></div>
     </div>
   </section>
@@ -300,7 +300,7 @@
   <div class="addr-grid">
     <div class="card">
       <h3>From</h3>
-      <div class="addr"><b>Atlantic Supply Co.</b><div>2450 NW 21st St</div><div>Miami, FL 33142</div></div>
+      <div class="addr"><b>Atlantic Supply Co.</b><div>2336 Biscayne Blvd</div><div>Miami, FL 33137</div></div>
     </div>
     <div class="card">
       <h3>To</h3>
@@ -345,20 +345,21 @@
     ];
     function ofd(time) { return [{ t: 'Out for delivery', p: 'New York, NY', time: time, now: true }].concat(TRUNK); }
 
+    function atStation(time) { return [{ t: 'Arrived at delivery station', p: 'Bronx, NY', time: time, now: true }].concat(TRUNK.slice(1)); }
+
     var PKGS = [
-      { trk: 'RLY 5582 0094 0001', wt: '14.6 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
-        status: 'Out for delivery', chip: 'go', active: 5, eta: '2:30 – 4:30 PM',
-        dist: '3.1 mi away', events: ofd('Nov 30 · 7:48 AM') },
-      { trk: 'RLY 5582 0094 0002', wt: '14.2 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
-        status: 'Out for delivery', chip: 'go', active: 5, eta: '2:30 – 4:30 PM',
-        dist: '3.1 mi away', events: ofd('Nov 30 · 7:48 AM') },
-      { trk: 'RLY 5582 0094 0003', wt: '14.9 kg', dim: '60 × 40 × 28 cm', contents: 'Shelving',
+      { trk: 'RLY 5582 0094 0001', wt: '13.4 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
         status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
-        dist: 'At Bronx, NY station',
-        events: [{ t: 'Arrived at delivery station', p: 'Bronx, NY', time: 'Nov 30 · 6:02 AM', now: true }].concat(TRUNK.slice(1)) },
-      { trk: 'RLY 5582 0094 0004', wt: '13.9 kg', dim: '48 × 36 × 34 cm', contents: 'Signage',
-        status: 'Out for delivery', chip: 'go', active: 5, eta: '11:00 AM – 1:00 PM',
-        dist: '1.4 mi away', events: ofd('Nov 30 · 6:55 AM') }
+        dist: 'At Bronx, NY station', events: atStation('Nov 30 · 5:20 AM') },
+      { trk: 'RLY 5582 0094 0002', wt: '12.8 kg', dim: '52 × 38 × 30 cm', contents: 'Store fixtures',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
+        dist: 'At Bronx, NY station', events: atStation('Nov 30 · 5:20 AM') },
+      { trk: 'RLY 5582 0094 0003', wt: '14.6 kg', dim: '60 × 40 × 28 cm', contents: 'Shelving',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
+        dist: 'At Bronx, NY station', events: atStation('Nov 30 · 6:02 AM') },
+      { trk: 'RLY 5582 0094 0004', wt: '13.1 kg', dim: '48 × 36 × 34 cm', contents: 'Signage',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
+        dist: 'At Bronx, NY station', events: atStation('Nov 30 · 5:41 AM') }
     ];
 
     var STAGE_LABEL = { 4: 'At delivery station', 5: 'Out for delivery' };
