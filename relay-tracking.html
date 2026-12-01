@@ -235,20 +235,20 @@
     <div class="hero-top">
       <div class="hero-main">
         <div class="track-no">RLY-SH 5582 0094 · 4 packages</div>
-        <span class="status-pill"><span class="dot"></span>Arriving today</span>
-        <h1 class="status-head">4 packages arriving today</h1>
+        <span class="status-pill wait"><span class="dot"></span>Delivery rescheduled</span>
+        <h1 class="status-head">Delivery rescheduled to Thu, Dec 3</h1>
         <p class="status-sub"><b>Miami, FL</b> → <b>New York, NY</b> · Relay Freight · shipped Wed, Nov 25</p>
       </div>
       <div class="eta-box">
         <div class="eta-label">Est. delivery</div>
-        <div class="eta-day">Today</div>
-        <div class="eta-window">by 8:00 PM</div>
+        <div class="eta-day">Thu, Dec 3</div>
+        <div class="eta-window">9:00 AM – 12:00 PM</div>
       </div>
     </div>
     <div class="hero-foot">
       <div class="hf"><span>Packages</span><b>4</b></div>
       <div class="hf"><span>Total weight</span><b>53.9 kg</b></div>
-      <div class="hf"><span>Status</span><b>4 at delivery station</b></div>
+      <div class="hf"><span>Status</span><b>Reschedule requested</b></div>
       <div class="hf"><span>Distance</span><b>1,283 mi</b></div>
     </div>
   </section>
@@ -344,20 +344,20 @@
     ];
     function ofd(time) { return [{ t: 'Out for delivery', p: 'New York, NY', time: time, now: true }].concat(TRUNK); }
 
-    function atStation(time) { return [{ t: 'Out for delivery', p: 'New York, NY', time: 'Expected today', pending: true }, { t: 'Arrived at delivery station', p: 'Bronx, NY', time: time, now: true }].concat(TRUNK.slice(1)); }
+    function atStation(time) { return [{ t: 'Out for delivery', p: 'New York, NY', time: 'Expected Thu, Dec 3', pending: true }, { t: 'Delivery change requested', p: 'Rescheduled by recipient', time: 'Nov 30 · 10:15 AM', now: true }, { t: 'Arrived at delivery station', p: 'Bronx, NY', time: time }].concat(TRUNK.slice(1)); }
 
     var PKGS = [
       { trk: 'RLY 5582 0094 0001', wt: '13.4 kg', dim: '52 × 38 × 30 cm', contents: 'Merchandise',
-        status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '9:00 AM – 12:00 PM',
         dist: 'At Bronx, NY station', events: atStation('Nov 29 · 9:30 PM') },
       { trk: 'RLY 5582 0094 0002', wt: '12.8 kg', dim: '52 × 38 × 30 cm', contents: 'Merchandise',
-        status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '9:00 AM – 12:00 PM',
         dist: 'At Bronx, NY station', events: atStation('Nov 29 · 9:30 PM') },
       { trk: 'RLY 5582 0094 0003', wt: '14.6 kg', dim: '60 × 40 × 28 cm', contents: 'Merchandise',
-        status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '9:00 AM – 12:00 PM',
         dist: 'At Bronx, NY station', events: atStation('Nov 29 · 10:12 PM') },
       { trk: 'RLY 5582 0094 0004', wt: '13.1 kg', dim: '48 × 36 × 34 cm', contents: 'Merchandise',
-        status: 'At delivery station', chip: 'wait', active: 4, eta: '5:00 – 8:00 PM',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '9:00 AM – 12:00 PM',
         dist: 'At Bronx, NY station', events: atStation('Nov 29 · 9:48 PM') }
     ];
 
@@ -390,7 +390,7 @@
       document.getElementById('pPillText').textContent = pk.status;
       var pill = document.getElementById('pPill');
       pill.className = 'status-pill' + (pk.chip === 'wait' ? ' wait' : '');
-      document.getElementById('pEta').textContent = 'Today, ' + pk.eta;
+      document.getElementById('pEta').textContent = 'Thu, Dec 3 · ' + pk.eta;
       document.getElementById('pDist').textContent = pk.dist;
       document.getElementById('pWt').textContent = pk.wt;
       document.getElementById('pDim').textContent = pk.dim;
