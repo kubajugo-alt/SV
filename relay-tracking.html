@@ -1,0 +1,450 @@
+<title>Relay Tracking</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  /* Layout: shipment hero up top, a 4-package selector row, then the selected package's
+     status / route / details / scan log. Logistics identity: deep slate ground,
+     signal-amber accent, mono for tracking codes. */
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #eef0f3;
+    --line: #d8dce2;
+    --fg: #1a2230;
+    --fg-soft: #5a6678;
+    --fg-faint: #8a94a4;
+    --accent: #f0820f;
+    --accent-ink: #7a3e00;
+    --brand: #16324f;
+    --go: #1f9d6b;
+    --go-soft: #e4f4ec;
+    --wait: #c98a12;
+    --wait-soft: #faf0d8;
+    --bad: #c0392b;
+    --rail: #c3cad4;
+    --shadow: 0 1px 2px rgba(16,32,55,.06), 0 8px 24px rgba(16,32,55,.07);
+    --mono: "Roboto Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --sans: "Inter", system-ui, -apple-system, sans-serif;
+    --display: "Space Grotesk", var(--sans);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0d141f; --surface: #151e2c; --surface-2: #1d283a; --line: #27344a;
+      --fg: #eef2f8; --fg-soft: #9fadc2; --fg-faint: #6b7b93;
+      --accent: #ff9a2e; --accent-ink: #ffd9a8; --brand: #cfe0f2;
+      --go: #3fcf90; --go-soft: #123326; --wait: #e0a93a; --wait-soft: #332611; --bad: #ff6b6b; --rail: #2d3a52;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d141f; --surface: #151e2c; --surface-2: #1d283a; --line: #27344a;
+    --fg: #eef2f8; --fg-soft: #9fadc2; --fg-faint: #6b7b93;
+    --accent: #ff9a2e; --accent-ink: #ffd9a8; --brand: #cfe0f2;
+    --go: #3fcf90; --go-soft: #123326; --wait: #e0a93a; --wait-soft: #332611; --bad: #ff6b6b; --rail: #2d3a52;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.35);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--fg); font-family: var(--sans); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -.01em; }
+  .wrap {
+    max-width: 780px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0 56px;
+  }
+
+  /* --- top bar --- */
+  header.bar {
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.3) blur(10px); border-bottom: 1px solid var(--line);
+  }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 21; background: var(--bg); }
+  .bar-in {
+    max-width: 780px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 12px; display: flex; align-items: center; gap: 12px;
+  }
+  .logo { display: flex; align-items: center; gap: 9px; font-family: var(--display); font-weight: 700; font-size: 1.15rem; letter-spacing: -.02em; color: var(--fg); }
+  .mark { width: 30px; height: 30px; flex: none; border-radius: 8px; }
+  .bar-spacer { flex: 1; }
+  .help { color: var(--fg-soft); font-size: .82rem; text-decoration: none; font-weight: 500; }
+  .help:hover { color: var(--fg); }
+  .theme-btn { appearance: none; border: 1px solid var(--line); background: var(--surface); color: var(--fg-soft); width: 34px; height: 34px; border-radius: 9px; cursor: pointer; display: grid; place-items: center; font-size: 15px; }
+  .theme-btn:hover { color: var(--fg); border-color: var(--rail); }
+
+  /* --- search --- */
+  .search { margin-top: 24px; display: flex; gap: 10px; }
+  .search label { position: absolute; left: -9999px; }
+  .search input { flex: 1; min-width: 0; font-family: var(--mono); font-size: .95rem; letter-spacing: .04em; padding: 13px 15px; border-radius: 11px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); box-shadow: var(--shadow); }
+  .search input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  .search button { flex: none; border: none; cursor: pointer; font-weight: 600; font-size: .92rem; padding: 0 20px; border-radius: 11px; background: var(--accent); color: #fff; font-family: var(--sans); }
+  :root[data-theme="dark"] .search button, :root:not([data-theme="light"]) .search button { color: #1a1205; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .search button { color: #1a1205; } }
+  .search button:hover { filter: brightness(1.05); }
+  .search-err { color: var(--bad); font-size: .85rem; font-weight: 600; margin-top: 10px; display: flex; align-items: center; gap: 7px; }
+  .search-err::before { content: "⚠"; }
+
+  /* --- shipment hero --- */
+  .hero { margin-top: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 22px; }
+  .hero-top { display: flex; gap: 18px; align-items: flex-start; flex-wrap: wrap; }
+  .hero-main { flex: 1; min-width: 200px; }
+  .track-no { font-family: var(--mono); font-size: .8rem; color: var(--fg-faint); letter-spacing: .06em; }
+  .status-pill { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; background: var(--go-soft); color: var(--go); font-weight: 600; font-size: .78rem; padding: 5px 11px; border-radius: 999px; letter-spacing: .02em; text-transform: uppercase; }
+  .status-pill.wait { background: var(--wait-soft); color: var(--wait); }
+  .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) { .status-pill .dot { animation: none; } }
+  .status-head { font-size: 1.55rem; margin-top: 12px; line-height: 1.15; }
+  .status-sub { color: var(--fg-soft); margin-top: 5px; font-size: .95rem; }
+  .status-sub b { color: var(--fg); font-weight: 600; }
+  .eta-box { flex: none; text-align: right; background: var(--surface-2); border-radius: 13px; padding: 14px 18px; min-width: 140px; }
+  .eta-label { font-size: .68rem; text-transform: uppercase; letter-spacing: .09em; color: var(--fg-faint); font-weight: 600; }
+  .eta-day { font-family: var(--display); font-weight: 700; font-size: 1.35rem; margin-top: 3px; }
+  .eta-window { color: var(--accent); font-weight: 600; font-size: .9rem; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .hero-foot { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .85rem; }
+  .hero-foot .hf { display: flex; flex-direction: column; }
+  .hero-foot .hf span { color: var(--fg-faint); font-size: .72rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 600; }
+  .hero-foot .hf b { font-weight: 600; font-family: var(--display); font-size: .98rem; margin-top: 2px; }
+
+  /* --- section headings --- */
+  .sec-h { display: flex; align-items: baseline; gap: 10px; margin: 30px 0 14px; }
+  .sec-h h2 { font-size: 1.02rem; }
+  .sec-h .count { font-size: .76rem; color: var(--fg-faint); font-family: var(--mono); }
+
+  /* --- package selector --- */
+  .pkg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .pkg { text-align: left; cursor: pointer; font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 13px 14px; box-shadow: var(--shadow); transition: border-color .12s, transform .12s; }
+  .pkg:hover { border-color: var(--rail); }
+  .pkg[aria-selected="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent), var(--shadow); }
+  .pkg .pkg-ix { font-size: .7rem; text-transform: uppercase; letter-spacing: .07em; color: var(--fg-faint); font-weight: 600; }
+  .pkg .pkg-wt { font-family: var(--display); font-weight: 700; font-size: 1.15rem; margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .pkg .chip { display: inline-block; margin-top: 8px; font-size: .68rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; letter-spacing: .02em; }
+  .pkg .chip.go { background: var(--go-soft); color: var(--go); }
+  .pkg .chip.wait { background: var(--wait-soft); color: var(--wait); }
+
+  /* --- package detail panel --- */
+  .panel { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .panel-head { padding: 18px 20px 16px; display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .panel-head .ph-main { flex: 1; min-width: 180px; }
+  .panel-head .ph-trk { font-family: var(--mono); font-size: .78rem; color: var(--fg-faint); letter-spacing: .05em; }
+  .panel-head h3 { font-size: 1.15rem; margin-top: 7px; }
+  .panel-head .ph-eta { text-align: right; }
+  .panel-head .ph-eta .lab { font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-faint); font-weight: 600; }
+  .panel-head .ph-eta .win { font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* progress */
+  .prog { padding: 16px 20px; border-bottom: 1px solid var(--line); }
+  .prog-track { display: flex; gap: 6px; }
+  .prog-seg { flex: 1; height: 6px; border-radius: 4px; background: var(--rail); overflow: hidden; }
+  .prog-seg.done { background: var(--go); }
+  .prog-seg.active i { display: block; height: 100%; width: 55%; background: var(--accent); border-radius: 4px; }
+  .prog-legend { display: flex; justify-content: space-between; margin-top: 9px; font-size: .72rem; color: var(--fg-faint); font-weight: 500; }
+  .prog-legend span:last-child { color: var(--accent); font-weight: 600; }
+
+  /* route */
+  .route-map { position: relative; height: 150px; background: radial-gradient(circle at 78% 34%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%), var(--surface-2); border-bottom: 1px solid var(--line); }
+  .route-map svg { width: 100%; height: 100%; display: block; }
+  .route-foot { padding: 13px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .86rem; flex-wrap: wrap; }
+  .route-foot b { font-family: var(--display); }
+  .route-foot .dist { color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+  /* details */
+  .panel-body { padding: 18px 20px 20px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .mini { background: var(--surface-2); border-radius: 12px; padding: 14px 16px; }
+  .mini h4 { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-faint); font-weight: 600; font-family: var(--sans); margin: 0; }
+  .meta-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+  .meta-row:last-child { border-bottom: none; }
+  .meta-row span:first-child { color: var(--fg-soft); }
+  .meta-row span:last-child { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .meta-row .mono { font-family: var(--mono); font-size: .83rem; }
+
+  /* timeline */
+  .tl-h { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-faint); font-weight: 600; margin: 22px 0 12px; }
+  .timeline { list-style: none; margin: 0; padding: 4px 0 0; position: relative; }
+  .timeline::before { content: ""; position: absolute; left: 9px; top: 14px; bottom: 16px; width: 2px; background: var(--rail); }
+  .ev { position: relative; padding: 0 0 20px 34px; }
+  .ev:last-child { padding-bottom: 0; }
+  .ev .node { position: absolute; left: 2px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--rail); z-index: 1; }
+  .ev.done .node { background: var(--go); border-color: var(--go); }
+  .ev.now .node { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .ev.pending .node { background: var(--surface); border-color: var(--rail); border-style: dashed; }
+  .ev.pending .ev-title, .ev.pending .ev-place, .ev.pending .ev-time { color: var(--fg-faint); }
+  .ev-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .ev-title { font-weight: 600; font-size: .95rem; }
+  .ev.now .ev-title { color: var(--accent); }
+  .ev-time { font-size: .78rem; color: var(--fg-faint); font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--mono); }
+  .ev-place { color: var(--fg-soft); font-size: .86rem; margin-top: 1px; }
+
+  /* shipment addresses */
+  .addr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; box-shadow: var(--shadow); }
+  .card h3 { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-faint); font-weight: 600; font-family: var(--sans); }
+  .addr { margin-top: 9px; font-size: .92rem; }
+  .addr b { font-family: var(--display); font-weight: 600; font-size: 1rem; }
+  .addr div { color: var(--fg-soft); }
+
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--fg-faint); font-size: .78rem; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  footer .demo { color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 16%, transparent); padding: 2px 9px; border-radius: 6px; font-weight: 600; }
+
+  @media (max-width: 560px) {
+    .pkg-row { grid-template-columns: 1fr 1fr; }
+    .grid2, .addr-grid { grid-template-columns: 1fr; }
+    .eta-box, .panel-head .ph-eta { text-align: left; }
+    .status-head { font-size: 1.35rem; }
+  }
+</style>
+
+<header class="bar">
+  <div class="bar-in">
+    <span class="logo">
+      <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="0" y="0" width="48" height="48" rx="11" fill="#0a0e14"/>
+        <g fill="#fff">
+          <circle cx="8" cy="8" r="3.6"/><circle cx="40" cy="8" r="3.6"/>
+          <circle cx="8" cy="40" r="3.6"/><circle cx="40" cy="40" r="3.6"/>
+          <circle cx="24" cy="24" r="3.9"/>
+          <circle cx="16" cy="16" r="2.7"/><circle cx="32" cy="16" r="2.7"/>
+          <circle cx="16" cy="32" r="2.7"/><circle cx="32" cy="32" r="2.7"/>
+          <circle cx="24" cy="8" r="1.6"/><circle cx="24" cy="40" r="1.6"/>
+          <circle cx="24" cy="16" r="1.6"/><circle cx="24" cy="32" r="1.6"/>
+          <circle cx="8" cy="24" r="1.6"/><circle cx="40" cy="24" r="1.6"/>
+          <circle cx="16" cy="24" r="1.6"/><circle cx="32" cy="24" r="1.6"/>
+        </g>
+      </svg>
+      Relay
+    </span>
+    <span class="bar-spacer"></span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <form class="search" id="searchForm">
+    <label for="trk">Shipment number</label>
+    <input id="trk" name="trk" value="RLY-SH 5582 0094" autocomplete="off" spellcheck="false" aria-label="Shipment number">
+    <button type="submit">Track</button>
+  </form>
+  <p class="search-err" id="searchErr" role="alert" hidden></p>
+
+  <section class="hero" aria-label="Shipment status">
+    <div class="hero-top">
+      <div class="hero-main">
+        <div class="track-no">RLY-SH 5582 0094 · 4 packages</div>
+        <span class="status-pill wait"><span class="dot"></span>Delivery rescheduled</span>
+        <h1 class="status-head">Delivery rescheduled to Thu, Dec 3</h1>
+        <p class="status-sub"><b>Miami, FL</b> → <b>New York, NY</b> · Relay Freight · shipped Wed, Nov 25</p>
+      </div>
+      <div class="eta-box">
+        <div class="eta-label">Est. delivery</div>
+        <div class="eta-day">Thu, Dec 3</div>
+        <div class="eta-window">9:00 AM – 12:00 PM</div>
+      </div>
+    </div>
+    <div class="hero-foot">
+      <div class="hf"><span>Packages</span><b>4</b></div>
+      <div class="hf"><span>Total weight</span><b>53.9 kg</b></div>
+      <div class="hf"><span>Status</span><b>Reschedule requested</b></div>
+      <div class="hf"><span>Distance</span><b>1,283 mi</b></div>
+    </div>
+  </section>
+
+  <div class="sec-h"><h2>Packages</h2><span class="count">4 of 4</span></div>
+  <div class="pkg-row" id="pkgRow" role="tablist" aria-label="Packages in this shipment"></div>
+
+  <div class="panel" id="panel">
+    <div class="panel-head">
+      <div class="ph-main">
+        <div class="ph-trk" id="pTrk"></div>
+        <h3 id="pTitle"></h3>
+        <span class="status-pill" id="pPill"><span class="dot"></span><span id="pPillText"></span></span>
+      </div>
+      <div class="ph-eta">
+        <div class="lab">Est. delivery</div>
+        <div class="win" id="pEta"></div>
+      </div>
+    </div>
+    <div class="prog">
+      <div class="prog-track" id="pProg" role="img"></div>
+      <div class="prog-legend"><span>Picked up</span><span id="pProgLab"></span></div>
+    </div>
+    <div class="route-foot" style="border-top:1px solid var(--line)">
+      <span><b>Miami Hub, FL</b> → New York, NY 10036</span>
+      <span class="dist" id="pDist"></span>
+    </div>
+    <div class="panel-body">
+      <div class="grid2">
+        <div class="mini">
+          <h4>Package</h4>
+          <div class="meta-row"><span>Weight</span><span id="pWt"></span></div>
+          <div class="meta-row"><span>Dimensions</span><span id="pDim"></span></div>
+          <div class="meta-row"><span>Contents</span><span id="pContents"></span></div>
+        </div>
+        <div class="mini">
+          <h4>References</h4>
+          <div class="meta-row"><span>Tracking</span><span class="mono" id="pTrk2"></span></div>
+          <div class="meta-row"><span>Piece</span><span id="pPiece"></span></div>
+          <div class="meta-row"><span>Service</span><span>Relay Freight</span></div>
+        </div>
+      </div>
+      <div class="tl-h">Tracking history</div>
+      <ul class="timeline" id="pTimeline"></ul>
+    </div>
+  </div>
+
+  <div class="sec-h"><h2>Shipment</h2></div>
+  <div class="addr-grid">
+    <div class="card">
+      <h3>From</h3>
+      <div class="addr"><b>2336 Biscayne Blvd</b><div>Miami, FL 33137</div></div>
+    </div>
+    <div class="card">
+      <h3>To</h3>
+      <div class="addr"><b>3 Bryant Park, Floor 37</b><div>New York, NY 10036</div></div>
+    </div>
+  </div>
+
+  <footer>
+    <span id="support">CF 07 — GAME — Network Shipment</span>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeBtn');
+    function current() {
+      var set = root.getAttribute('data-theme');
+      if (set) return set;
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    try {
+      var saved = localStorage.getItem('relay-theme');
+      if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+    } catch (e) {}
+    if (btn) btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('relay-theme', next); } catch (e) {}
+    });
+
+    // Shared cross-country scan trunk (newest first), Wed Nov 25 -> Mon Nov 30.
+    var TRUNK = [
+      { t: 'Arrived at delivery station', p: 'Bronx, NY', time: 'Nov 30 · 5:20 AM' },
+      { t: 'Arrived at regional hub', p: 'Secaucus, NJ', time: 'Nov 29 · 4:05 PM' },
+      { t: 'In transit', p: 'Departed Fayetteville Hub, NC', time: 'Nov 28 · 6:30 AM' },
+      { t: 'Arrived at regional hub', p: 'Fayetteville, NC', time: 'Nov 27 · 7:50 PM' },
+      { t: 'In transit', p: 'Departed Miami Hub, FL', time: 'Nov 26 · 2:10 AM' },
+      { t: 'Picked up by Relay', p: 'Miami, FL', time: 'Nov 25 · 6:15 PM' },
+      { t: 'Shipping label created', p: 'Miami, FL', time: 'Nov 25 · 3:40 PM' }
+    ];
+    function ofd(time) { return [{ t: 'Out for delivery', p: 'New York, NY', time: time, now: true }].concat(TRUNK); }
+
+    function atStation(time) { return [{ t: 'Out for delivery', p: 'New York, NY', time: 'Expected Thu, Dec 3', pending: true }, { t: 'Delivery change requested', p: 'Rescheduled by recipient', time: 'Nov 30 · 10:15 AM', now: true }, { t: 'Arrived at delivery station', p: 'Bronx, NY', time: time }].concat(TRUNK.slice(1)); }
+
+    var PKGS = [
+      { trk: 'RLY 5582 0094 0001', wt: '13.4 kg', dim: '52 × 38 × 30 cm', contents: 'Merchandise',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '9:00 AM – 12:00 PM',
+        dist: 'At Bronx, NY station', events: atStation('Nov 29 · 9:30 PM') },
+      { trk: 'RLY 5582 0094 0002', wt: '12.8 kg', dim: '52 × 38 × 30 cm', contents: 'Merchandise',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '9:00 AM – 12:00 PM',
+        dist: 'At Bronx, NY station', events: atStation('Nov 29 · 9:30 PM') },
+      { trk: 'RLY 5582 0094 0003', wt: '14.6 kg', dim: '60 × 40 × 28 cm', contents: 'Merchandise',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '9:00 AM – 12:00 PM',
+        dist: 'At Bronx, NY station', events: atStation('Nov 29 · 10:12 PM') },
+      { trk: 'RLY 5582 0094 0004', wt: '13.1 kg', dim: '48 × 36 × 34 cm', contents: 'Merchandise',
+        status: 'At delivery station', chip: 'wait', active: 4, eta: '9:00 AM – 12:00 PM',
+        dist: 'At Bronx, NY station', events: atStation('Nov 29 · 9:48 PM') }
+    ];
+
+    var STAGE_LABEL = { 4: 'At delivery station', 5: 'Out for delivery' };
+    var row = document.getElementById('pkgRow');
+    var selected = 0;
+
+    PKGS.forEach(function (pk, i) {
+      var b = document.createElement('button');
+      b.className = 'pkg';
+      b.type = 'button';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+      b.innerHTML = '<div class="pkg-ix">Package ' + (i + 1) + '</div>' +
+        '<div class="pkg-wt">' + pk.wt + '</div>' +
+        '<span class="chip ' + pk.chip + '">' + pk.status + '</span>';
+      b.addEventListener('click', function () { select(i); });
+      row.appendChild(b);
+    });
+
+    function select(i) {
+      selected = i;
+      var pk = PKGS[i];
+      Array.prototype.forEach.call(row.children, function (c, ci) {
+        c.setAttribute('aria-selected', ci === i ? 'true' : 'false');
+      });
+
+      document.getElementById('pTrk').textContent = pk.trk;
+      document.getElementById('pTitle').textContent = 'Package ' + (i + 1) + ' of 4';
+      document.getElementById('pPillText').textContent = pk.status;
+      var pill = document.getElementById('pPill');
+      pill.className = 'status-pill' + (pk.chip === 'wait' ? ' wait' : '');
+      document.getElementById('pEta').textContent = 'Thu, Dec 3 · ' + pk.eta;
+      document.getElementById('pDist').textContent = pk.dist;
+      document.getElementById('pWt').textContent = pk.wt;
+      document.getElementById('pDim').textContent = pk.dim;
+      document.getElementById('pContents').textContent = pk.contents;
+      document.getElementById('pTrk2').textContent = pk.trk.replace(/ /g, '').slice(0, 11);
+      document.getElementById('pPiece').textContent = (i + 1) + ' of 4';
+
+      // progress
+      var prog = document.getElementById('pProg');
+      prog.setAttribute('aria-label', 'Progress: stage ' + pk.active + ' of 5');
+      prog.innerHTML = '';
+      for (var s = 1; s <= 5; s++) {
+        var seg = document.createElement('div');
+        if (s < pk.active) seg.className = 'prog-seg done';
+        else if (s === pk.active) seg.className = 'prog-seg active';
+        else seg.className = 'prog-seg';
+        if (s === pk.active) seg.innerHTML = '<i></i>';
+        prog.appendChild(seg);
+      }
+      document.getElementById('pProgLab').textContent = STAGE_LABEL[pk.active] || '';
+
+      // timeline
+      var tl = document.getElementById('pTimeline');
+      tl.innerHTML = '';
+      pk.events.forEach(function (e, ei) {
+        var li = document.createElement('li');
+        li.className = 'ev ' + (e.pending ? 'pending' : e.now ? 'now' : 'done');
+        li.innerHTML = '<span class="node"></span>' +
+          '<div class="ev-top"><span class="ev-title">' + e.t + '</span>' +
+          '<span class="ev-time">' + e.time + '</span></div>' +
+          '<div class="ev-place">' + e.p + '</div>';
+        tl.appendChild(li);
+      });
+    }
+
+    select(0);
+
+    var form = document.getElementById('searchForm');
+    var input = document.getElementById('trk');
+    var ORIG = 'RLYSH55820094';
+    var errEl = document.getElementById('searchErr');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      input.blur();
+      var norm = input.value.replace(/[\s-]/g, '').toUpperCase();
+      if (norm !== ORIG) {
+        errEl.textContent = 'No shipment found for that number. Check it and try again.';
+        errEl.hidden = false;
+        input.animate([{ transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 200, easing: 'ease-out' });
+        return;
+      }
+      errEl.hidden = true;
+      document.querySelector('.hero').animate(
+        [{ opacity: .4 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+    });
+  })();
+</script>
