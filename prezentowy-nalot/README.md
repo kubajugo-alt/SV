@@ -6,6 +6,11 @@ Part 3 of the Christmas trilogy. All three parts are played as one game on https
 2. `przygotowania/`: *Świąteczne przygotowania Kaki*, a copy of `../kaka/`.
 3. The root of this folder: *Świąteczna Przygoda Kaczorów*.
 
+- The title screen is the single start screen for all three parts:
+  - Logo "Świąteczna trylogia · Przygody Kaczorów" with the three subtitles, over shared key art (`art/title_tri.webp`, Gemini, painted from the three title screens). The art reads left to right: Kaczor running to the sauna at sunset, Kaka with her list and Mikołaj at the lit house, and at night the sleigh chased by Inez towards the pink castle.
+  - The shoot 'em up controls are no longer shown here.
+  - The play button reads "Zacznij grę", "Graj dalej — część 2" or "Graj dalej — część 3", depending on `tri-at`.
+  - The "◀ Menu główne" buttons in parts 1–2 lead back to it (`?menu` counts as a bare link).
 - The title screen has only three buttons: Graj, "📜 Wybierz poziom ▾" and Ranking. "Wybierz poziom" opens a drop-down with one folding section per part:
   - Part 1 lists its 10 levels; locked ones are greyed with 🔒. Its progress is read from `kds-level`, and a level opens as `ucieczka/?level=N`.
   - Part 2 is a single link to the living room.

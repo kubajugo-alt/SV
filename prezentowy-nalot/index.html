@@ -15,9 +15,11 @@ canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .ov{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; z-index:5; }
 .ov.hidden{ display:none; }
 .dim{ background:rgba(6,10,28,.62); }
-#title{ background:#0b1430 url(art/title.webp) center/cover; justify-content:space-between; padding:3cqh 3cqw 4cqh; }
+#title{ background:#0b1430 url(art/title_tri.webp) center/cover; justify-content:space-between; padding:3cqh 3cqw 4cqh; }
 #title::before{ content:''; position:absolute; inset:0; background:linear-gradient(rgba(6,10,28,.75),rgba(6,10,28,0) 38%,rgba(6,10,28,0) 62%,rgba(6,10,28,.8)); pointer-events:none; }
 #title>*{ position:relative; }
+#title .parts{ display:block; font:700 2.4cqh 'Baloo 2',sans-serif; color:#ffe9b0; letter-spacing:.04em; margin-top:.4cqh; text-shadow:0 1px 6px #000; }
+#title .help{ display:none!important; }
 .tRow{ display:flex; gap:1.2cqw; justify-content:center; align-items:flex-start; flex-wrap:wrap; }
 #lvDD{ position:relative; }
 #lvMenu{ position:absolute; bottom:calc(100% + 1.2cqh); left:50%; transform:translateX(-50%); width:min(46cqw,560px); max-height:62cqh; overflow:auto; background:rgba(12,18,44,.96); border:2px solid rgba(255,207,138,.6); border-radius:2cqh; padding:1.2cqh 1.2cqw; text-align:left; box-shadow:0 1.5cqh 4cqh rgba(0,0,0,.6); z-index:5; }
@@ -58,7 +60,7 @@ body.touch.playing #touch{ display:flex; }
   <div id="touch"><button id="tList">🦌<span>nos</span></button><button id="tGift">🎁<span>prezent</span></button><button id="tShot">❄<span>śnieżka</span></button></div>
 
   <div id="title" class="ov">
-    <div class="logo"><small>Świąteczna trylogia · część 3</small><b>Świąteczna Przygoda Kaczorów</b></div>
+    <div class="logo"><small>Świąteczna trylogia</small><b>Przygody Kaczorów</b><span class="parts">Ucieczka do sauny · Przygotowania Kaki · Świąteczna Przygoda</span></div>
     <div>
       <div class="tRow"><button class="btn" id="bPlay" disabled>Ładowanie…</button>
       <div id="lvDD"><button class="btn alt" id="bLv" aria-expanded="false">📜 Wybierz poziom ▾</button>
@@ -1034,7 +1036,7 @@ function toMenu(){ ['tbc','tbc2','tbc3','tbc4','tbc5'].forEach(id=>$(id).classLi
 function setMute(m){ muted=m; try{ localStorage.setItem('pn-mute',m?'1':'0'); }catch(e){} $('bMute').textContent=m?'🔇':'🔊'; if(m){ bgm.pause(); if(voice) voice.pause(); } else if(state!=='pause') bgm.play().catch(()=>{}); }
 $('bPlay').onclick=()=>{ ac(); startCut('home'); };
 let TRI_AT=1; try{ TRI_AT=+localStorage.getItem('tri-at')||(localStorage.getItem('pn-level')?3:1); }catch(e){} // where a player of the whole trilogy is: 1 escape, 2 preparations, 3 this adventure
-const TRI_FWD=!location.search&&TRI_AT<3; // a bare link for someone who has not finished parts 1-2 starts the trilogy from its first unfinished part
+const TRI_BARE=!location.search||location.search==='?menu', TRI_FWD=TRI_BARE&&TRI_AT<3; // a bare link for someone who has not finished parts 1-2 starts the trilogy from its first unfinished part
 { const menu=$('lvMenu'), bl=$('bLv'), tog=o=>{ menu.hidden=!o; bl.setAttribute('aria-expanded',o); bl.textContent=o?'📜 Wybierz poziom ▴':'📜 Wybierz poziom ▾'; };
   bl.onclick=e=>{ e.stopPropagation(); tog(menu.hidden); }; menu.onclick=e=>{ e.stopPropagation(); if(e.target.closest('.lv')) tog(false); }; document.addEventListener('click',()=>tog(false)); addEventListener('keydown',e=>{ if(e.key==='Escape') tog(false); });
   const P1=["Osiedle", "Las brzozowy", "Zamarznięte jezioro", "Jarmark świąteczny", "Stok narciarski", "Lodowa jaskinia", "Bałtyk zimą", "Tatry i paralotnia", "Gorące źródła", "Wioska saun"]; let b1=0; try{ b1=+localStorage.getItem('kds-level')||0; }catch(err){}
@@ -1079,7 +1081,7 @@ function loop(now){ if(now-last<14){ requestAnimationFrame(loop); return; } frEm
   else if(state==='fab') updateFab(dt);
   else if(state==='win'||state==='over'){ t0+=dt; parts.forEach(p=>{ p.t-=dt; }); }
   if(state==='cut') drawCut(); else if(state==='tent') drawTent(); else if(state==='cot') drawCot(); else if(state==='fab') drawFab(); else if(P) draw(); drawControls(); requestAnimationFrame(loop); }
-ready.then(()=>Promise.all(['bg_night','sleigh','house1','plane_inez'].map(n=>IMG[n].decode?IMG[n].decode().catch(()=>{}):0))).then(()=>{ reset(); $('bPlay').disabled=false; $('bPlay').textContent=QTENT?'Do namiotu Maryańskiej ▶':QCUT?'Lądowanie u Maryańskiej ▶':QCOT?'Do chatki Jugo ▶':QVIL?'Lądowanie u Jugo ▶':QPOLE?'Finał ▶':QFAB?'Do fabryki zabawek ▶':QWAKE?'Przebudzenie ▶':QTHRONE?'Sala tronowa ▶':QFIN?'Finał ▶':QDEER?'Walka z Inez na reniferze ▶':QPAPI?'Opowieść Papiego o Inez ▶':QPLAY?`Poziom ${QPLAY}: ${LEVELS[QPLAY-1].name} ▶`:QBOSSL?['Walka z Wielkim Krukiem ▶','Walka z Grinchem ▶','Inez nad biegunem ▶','Walka z Inez na reniferze ▶'][QBOSSL-1]:'Graj ▶'; if(TRI_FWD) $('bPlay').textContent=TRI_AT===2?'Graj dalej — część 2: Przygotowania Kaki ▶':'Graj od początku — część 1: Kaczor ucieka do sauny ▶'; requestAnimationFrame(loop); });
+ready.then(()=>Promise.all(['bg_night','sleigh','house1','plane_inez'].map(n=>IMG[n].decode?IMG[n].decode().catch(()=>{}):0))).then(()=>{ reset(); $('bPlay').disabled=false; $('bPlay').textContent=QTENT?'Do namiotu Maryańskiej ▶':QCUT?'Lądowanie u Maryańskiej ▶':QCOT?'Do chatki Jugo ▶':QVIL?'Lądowanie u Jugo ▶':QPOLE?'Finał ▶':QFAB?'Do fabryki zabawek ▶':QWAKE?'Przebudzenie ▶':QTHRONE?'Sala tronowa ▶':QFIN?'Finał ▶':QDEER?'Walka z Inez na reniferze ▶':QPAPI?'Opowieść Papiego o Inez ▶':QPLAY?`Poziom ${QPLAY}: ${LEVELS[QPLAY-1].name} ▶`:QBOSSL?['Walka z Wielkim Krukiem ▶','Walka z Grinchem ▶','Inez nad biegunem ▶','Walka z Inez na reniferze ▶'][QBOSSL-1]:'Graj ▶'; if(TRI_FWD) $('bPlay').textContent=TRI_AT===2?'Graj dalej — część 2: Przygotowania Kaki ▶':'Zacznij grę ▶'; else if(TRI_BARE) $('bPlay').textContent='Graj dalej — część 3: Świąteczna Przygoda ▶'; requestAnimationFrame(loop); });
 </script>
 </body>
 </html>
