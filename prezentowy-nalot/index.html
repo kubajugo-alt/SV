@@ -18,6 +18,9 @@ canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 #title{ background:#0b1430 url(art/title.webp) center/cover; justify-content:space-between; padding:3cqh 3cqw 4cqh; }
 #title::before{ content:''; position:absolute; inset:0; background:linear-gradient(rgba(6,10,28,.75),rgba(6,10,28,0) 38%,rgba(6,10,28,0) 62%,rgba(6,10,28,.8)); pointer-events:none; }
 #title>*{ position:relative; }
+#tri{ display:flex; flex-wrap:wrap; gap:.6cqw; align-items:center; justify-content:center; margin-bottom:1.4cqh; font:700 max(11px,1.5cqw) 'Baloo 2',sans-serif; color:#ffe9b0; }
+#tri a{ color:#fff; text-decoration:none; background:rgba(10,16,40,.7); border:2px solid rgba(255,207,138,.6); border-radius:99px; padding:.3cqw 1.1cqw; }
+#tri a:hover{ background:#c0392b; }
 .logo small{ display:block; font-family:Lobster,cursive; font-size:3.4cqh; color:var(--gold); text-shadow:0 2px 6px rgba(0,0,0,.6); }
 .logo b{ display:block; font-family:Lobster,cursive; font-weight:400; font-size:11cqh; line-height:1; color:#fff8ea; text-shadow:0 4px 14px rgba(0,0,0,.7); }
 .help{ font-size:2.3cqh; margin:1.2cqh 0 0; text-shadow:0 1px 4px #000; line-height:1.45; }
@@ -49,6 +52,7 @@ body.touch.playing #touch{ display:flex; }
   <div id="title" class="ov">
     <div class="logo"><small>Świąteczna trylogia · część 3</small><b>Świąteczna Przygoda Kaczorów</b></div>
     <div>
+      <div id="tri"><span>Świąteczna trylogia:</span><a href="ucieczka/">1 · Kaczor ucieka do sauny</a><a href="przygotowania/">2 · Przygotowania Kaki</a><a href="#" id="triP3">3 · Przygoda Kaczorów</a></div>
       <button class="btn" id="bPlay" disabled>Ładowanie…</button>  <button class="btn alt" id="bTent" style="display:none">Namiot Maryańskiej ▶</button> <button class="btn alt" id="bLvl2" style="display:none">Poziom 2: Las ▶</button> <button class="btn alt" id="bCot" style="display:none">Chatka Jugo ▶</button> <button class="btn alt" id="bLvl3" style="display:none">Poziom 3: Biegun ▶</button> <button class="btn alt" id="bVil" style="display:none">Wioska elfów ▶</button> <button class="btn alt" id="bFab" style="display:none">Fabryka zabawek ▶</button> <button class="btn alt" id="bHall" style="display:none">Hala produkcyjna ▶</button> <button class="btn alt" id="bMag" style="display:none">Magazyn ▶</button> <button class="btn alt" id="bBob" style="display:none">Pościg ▶</button> <button class="btn alt" id="bPal" style="display:none">Poziom 4: Pałac ▶</button> <button class="btn alt" id="bTower" style="display:none">Wieża luster ▶</button> <button class="btn alt" id="bThrone" style="display:none">Sala tronowa ▶</button> <button class="btn alt" id="bRank">🏆 Ranking</button>
       <p class="help" id="helpTouch" style="display:none">Przesuwaj palcem po ekranie, żeby sterować saniami · ❄ śnieżka Kaczora · 🎁 prezent od Mikołaja · 🦌 fala światła z nosa Rudolfa (czyści niebo)<br>Zrzucaj prezenty, gdy komin świeci na złoto, i nie daj się zatrzymać krukom, goblinom Grincha i elfom Inez!</p>
       <p class="help" id="helpKeys">◀ ▶ ▲ ▼ / WASD — lot sań · <b>Spacja</b> / J — śnieżka Kaczora · <b>X</b> / K — prezent od Mikołaja · <b>C</b> / L — fala światła z nosa Rudolfa (czyści niebo, 2 na poziom)<br>Zrzucaj prezenty prosto do kominów i nie daj się zatrzymać krukom, goblinom Grincha i elfom Inez! · P — pauza · M — dźwięk</p>
@@ -1015,6 +1019,10 @@ function resumeGame(){ if(state!=='pause') return; state='play'; $('pause').clas
 function toMenu(){ ['tbc','tbc2','tbc3','tbc4','tbc5'].forEach(id=>$(id).classList.add('hidden')); document.body.classList.remove('playing'); $('bSkip').style.display='none'; ['pause','over','win','intro'].forEach(id=>$(id).classList.add('hidden')); state='title'; if(voice){ voice.onended=null; voice.pause(); voice=null; } sub=null; setMusic('music_title.mp3'); bgm.volume=bgmVol; $('title').classList.remove('hidden'); }
 function setMute(m){ muted=m; try{ localStorage.setItem('pn-mute',m?'1':'0'); }catch(e){} $('bMute').textContent=m?'🔇':'🔊'; if(m){ bgm.pause(); if(voice) voice.pause(); } else if(state!=='pause') bgm.play().catch(()=>{}); }
 $('bPlay').onclick=()=>{ ac(); startCut('home'); };
+let TRI_AT=1; try{ TRI_AT=+localStorage.getItem('tri-at')||(localStorage.getItem('pn-level')?3:1); }catch(e){} // where a player of the whole trilogy is: 1 escape, 2 preparations, 3 this adventure
+const TRI_FWD=!location.search&&TRI_AT<3; // a bare link for someone who has not finished parts 1-2 starts the trilogy from its first unfinished part
+$('triP3').onclick=e=>{ e.preventDefault(); try{ localStorage.setItem('tri-at','3'); }catch(err){} location.href='./?menu'; };
+if(TRI_FWD) $('bPlay').onclick=()=>{ location.href=TRI_AT===2?'przygotowania/':'ucieczka/'; };
 const QS0=new URLSearchParams(location.search);
 // test links: ?tent opens Maryańska's tent, ?cut the landing cutscene (the button gives the browser the click it needs for sound)
 const QS=new URLSearchParams(location.search); const QTENT=QS.has('tent'), QCUT=QS.has('cut'), QCOT=QS.has('cottage'), QVIL=QS.has('village'), QPOLE=QS.has('pole'), QFAB=QS.has('fab'), QHOME=QS.has('home'), QWAKE=QS.has('wake'), QTHRONE=QS.has('throne'), QFIN=QS.has('finale')||QS.has('kara'), QKARA=QS.has('kara'), QDEER=QS.has('deer'), QBOSSL=Math.max(0,Math.min(4,+QS.get('boss')||0)), QPLAY=Math.max(0,Math.min(4,+QS.get('play')||0)), QPAPI=QS.has('papi'); // ?papi: the cottage with all three games done, so Papi tells his story about Inez // ?play=1..4: start that shoot 'em up level // ?boss=1..4: straight to that shoot 'em up level's boss
@@ -1052,7 +1060,7 @@ function loop(now){ if(now-last<14){ requestAnimationFrame(loop); return; } frEm
   else if(state==='fab') updateFab(dt);
   else if(state==='win'||state==='over'){ t0+=dt; parts.forEach(p=>{ p.t-=dt; }); }
   if(state==='cut') drawCut(); else if(state==='tent') drawTent(); else if(state==='cot') drawCot(); else if(state==='fab') drawFab(); else if(P) draw(); drawControls(); requestAnimationFrame(loop); }
-ready.then(()=>Promise.all(['bg_night','sleigh','house1','plane_inez'].map(n=>IMG[n].decode?IMG[n].decode().catch(()=>{}):0))).then(()=>{ reset(); $('bPlay').disabled=false; $('bPlay').textContent=QTENT?'Do namiotu Maryańskiej ▶':QCUT?'Lądowanie u Maryańskiej ▶':QCOT?'Do chatki Jugo ▶':QVIL?'Lądowanie u Jugo ▶':QPOLE?'Finał ▶':QFAB?'Do fabryki zabawek ▶':QWAKE?'Przebudzenie ▶':QTHRONE?'Sala tronowa ▶':QFIN?'Finał ▶':QDEER?'Walka z Inez na reniferze ▶':QPAPI?'Opowieść Papiego o Inez ▶':QPLAY?`Poziom ${QPLAY}: ${LEVELS[QPLAY-1].name} ▶`:QBOSSL?['Walka z Wielkim Krukiem ▶','Walka z Grinchem ▶','Inez nad biegunem ▶','Walka z Inez na reniferze ▶'][QBOSSL-1]:'Graj ▶'; requestAnimationFrame(loop); });
+ready.then(()=>Promise.all(['bg_night','sleigh','house1','plane_inez'].map(n=>IMG[n].decode?IMG[n].decode().catch(()=>{}):0))).then(()=>{ reset(); $('bPlay').disabled=false; $('bPlay').textContent=QTENT?'Do namiotu Maryańskiej ▶':QCUT?'Lądowanie u Maryańskiej ▶':QCOT?'Do chatki Jugo ▶':QVIL?'Lądowanie u Jugo ▶':QPOLE?'Finał ▶':QFAB?'Do fabryki zabawek ▶':QWAKE?'Przebudzenie ▶':QTHRONE?'Sala tronowa ▶':QFIN?'Finał ▶':QDEER?'Walka z Inez na reniferze ▶':QPAPI?'Opowieść Papiego o Inez ▶':QPLAY?`Poziom ${QPLAY}: ${LEVELS[QPLAY-1].name} ▶`:QBOSSL?['Walka z Wielkim Krukiem ▶','Walka z Grinchem ▶','Inez nad biegunem ▶','Walka z Inez na reniferze ▶'][QBOSSL-1]:'Graj ▶'; if(TRI_FWD) $('bPlay').textContent=TRI_AT===2?'Graj dalej — część 2: Przygotowania Kaki ▶':'Graj od początku — część 1: Kaczor ucieka do sauny ▶'; requestAnimationFrame(loop); });
 </script>
 </body>
 </html>

@@ -1,6 +1,22 @@
 # Świąteczna Przygoda Kaczorów
 
-Part 3 of the Christmas trilogy (after the Kaka living-room game in `kaka/` and *Kaczor do sauny!* in `kaczor-do-sauny/`). A horizontal side-scrolling shoot 'em up: Kaka, Kaczor and their 4-year-old son Mikołaj fly a sleigh pulled by Rudolf over a snowy Polish village at night, dropping presents into chimneys while Inez, Gayzilla and the Grinch try to stop them from small planes.
+Part 3 of the Christmas trilogy. All three parts are played as one game on https://prezentowy-nalot.netlify.app:
+
+1. `ucieczka/`: *Kaczor do sauny!* (Kaczor's escape), a copy of `../kaczor-do-sauny/`.
+2. `przygotowania/`: *Świąteczne przygotowania Kaki*, a copy of `../kaka/`.
+3. The root of this folder: *Świąteczna Przygoda Kaczorów*.
+
+- The title screen has a "Świąteczna trylogia" row with a link to each part.
+- A player who has not finished parts 1–2 gets "Graj od początku — część 1" on a bare link, or "Graj dalej — część 2" after part 1. Progress is kept in `localStorage` `tri-at` (1, 2 or 3). Anyone who already has progress in this game counts as 3.
+- Links with a query string (`?kara`, `?level=…`, `?menu`) always open this game.
+- Part 1's sauna ending has "Część 2: Przygotowania Kaki ▶" (also in the credits). Part 2's Wigilia ending has "Część 3: Świąteczna Przygoda Kaczorów ▶".
+- Both earlier parts have a "◀ Trylogia" button on their title screens that leads back to `?menu`.
+- In the copy of part 1:
+  - The saved keys are renamed `kz-*` → `kds-*`, so they do not mix with the village platformer in `wioska/` (same engine, same keys, now on the same site).
+  - The scoreboard goes to `/api/scores-sauna` (`netlify/functions/scores-sauna.mjs`, the part-1 scoreboard with its own blob store).
+- Changes to the original folders do not reach the copies; copy them over again.
+
+The rest of this README covers part 3. A horizontal side-scrolling shoot 'em up: Kaka, Kaczor and their 4-year-old son Mikołaj fly a sleigh pulled by Rudolf over a snowy Polish village at night, dropping presents into chimneys while Inez, Gayzilla and the Grinch try to stop them from small planes.
 
 ## Play
 - Arrows / WASD fly the sleigh · Space / J: Kaczor throws snowballs · X / K: Mikołaj drops a present · C / L: Rudolf's nose sends out waves of red light that shoot down every plane they reach, wipe out enemy shots and hit the boss hard (2 per level) · P pause · M mute.
