@@ -6,7 +6,11 @@ Part 3 of the Christmas trilogy. All three parts are played as one game on https
 2. `przygotowania/`: *Świąteczne przygotowania Kaki*, a copy of `../kaka/`.
 3. The root of this folder: *Świąteczna Przygoda Kaczorów*.
 
-- The title screen has a "Świąteczna trylogia" row with a link to each part.
+- The title screen has only three buttons: Graj, "📜 Wybierz poziom ▾" and Ranking. "Wybierz poziom" opens a drop-down with one folding section per part:
+  - Part 1 lists its 10 levels; locked ones are greyed with 🔒. Its progress is read from `kds-level`, and a level opens as `ucieczka/?level=N`.
+  - Part 2 is a single link to the living room.
+  - Part 3 lists "Poziom 1 (od początku)" plus the chapters already unlocked (tent, forest, cottage … throne room).
+  - The section of the part the player is in opens first. Esc or a click outside closes it.
 - A player who has not finished parts 1–2 gets "Graj od początku — część 1" on a bare link, or "Graj dalej — część 2" after part 1. Progress is kept in `localStorage` `tri-at` (1, 2 or 3). Anyone who already has progress in this game counts as 3.
 - Links with a query string (`?kara`, `?level=…`, `?menu`) always open this game.
 - Part 1's sauna ending has "Część 2: Przygotowania Kaki ▶" (also in the credits). Part 2's Wigilia ending has "Część 3: Świąteczna Przygoda Kaczorów ▶".

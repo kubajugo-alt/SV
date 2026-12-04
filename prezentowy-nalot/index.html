@@ -18,9 +18,17 @@ canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 #title{ background:#0b1430 url(art/title.webp) center/cover; justify-content:space-between; padding:3cqh 3cqw 4cqh; }
 #title::before{ content:''; position:absolute; inset:0; background:linear-gradient(rgba(6,10,28,.75),rgba(6,10,28,0) 38%,rgba(6,10,28,0) 62%,rgba(6,10,28,.8)); pointer-events:none; }
 #title>*{ position:relative; }
-#tri{ display:flex; flex-wrap:wrap; gap:.6cqw; align-items:center; justify-content:center; margin-bottom:1.4cqh; font:700 max(11px,1.5cqw) 'Baloo 2',sans-serif; color:#ffe9b0; }
-#tri a{ color:#fff; text-decoration:none; background:rgba(10,16,40,.7); border:2px solid rgba(255,207,138,.6); border-radius:99px; padding:.3cqw 1.1cqw; }
-#tri a:hover{ background:#c0392b; }
+.tRow{ display:flex; gap:1.2cqw; justify-content:center; align-items:flex-start; flex-wrap:wrap; }
+#lvDD{ position:relative; }
+#lvMenu{ position:absolute; bottom:calc(100% + 1.2cqh); left:50%; transform:translateX(-50%); width:min(46cqw,560px); max-height:62cqh; overflow:auto; background:rgba(12,18,44,.96); border:2px solid rgba(255,207,138,.6); border-radius:2cqh; padding:1.2cqh 1.2cqw; text-align:left; box-shadow:0 1.5cqh 4cqh rgba(0,0,0,.6); z-index:5; }
+#lvMenu[hidden]{ display:none; }
+#lvMenu summary{ cursor:pointer; font-weight:800; font-size:2.6cqh; color:#ffcf8a; padding:.7cqh .4cqw; list-style:none; }
+#lvMenu summary::before{ content:'▸ '; } #lvMenu details[open] summary::before{ content:'▾ '; }
+.lvList{ display:flex; flex-direction:column; gap:.4cqh; padding:0 0 .8cqh 1.4cqw; }
+.lv{ font:inherit; font-weight:700; font-size:2.3cqh; text-align:left; color:#fff; text-decoration:none; background:rgba(255,255,255,.07); border:0; border-radius:1cqh; padding:.6cqh 1cqw; cursor:pointer; }
+.lv:hover,.lv:focus-visible{ background:#c0392b; outline:none; }
+.lv.lock{ opacity:.4; pointer-events:none; }
+
 .logo small{ display:block; font-family:Lobster,cursive; font-size:3.4cqh; color:var(--gold); text-shadow:0 2px 6px rgba(0,0,0,.6); }
 .logo b{ display:block; font-family:Lobster,cursive; font-weight:400; font-size:11cqh; line-height:1; color:#fff8ea; text-shadow:0 4px 14px rgba(0,0,0,.7); }
 .help{ font-size:2.3cqh; margin:1.2cqh 0 0; text-shadow:0 1px 4px #000; line-height:1.45; }
@@ -52,8 +60,14 @@ body.touch.playing #touch{ display:flex; }
   <div id="title" class="ov">
     <div class="logo"><small>Świąteczna trylogia · część 3</small><b>Świąteczna Przygoda Kaczorów</b></div>
     <div>
-      <div id="tri"><span>Świąteczna trylogia:</span><a href="ucieczka/">1 · Kaczor ucieka do sauny</a><a href="przygotowania/">2 · Przygotowania Kaki</a><a href="#" id="triP3">3 · Przygoda Kaczorów</a></div>
-      <button class="btn" id="bPlay" disabled>Ładowanie…</button>  <button class="btn alt" id="bTent" style="display:none">Namiot Maryańskiej ▶</button> <button class="btn alt" id="bLvl2" style="display:none">Poziom 2: Las ▶</button> <button class="btn alt" id="bCot" style="display:none">Chatka Jugo ▶</button> <button class="btn alt" id="bLvl3" style="display:none">Poziom 3: Biegun ▶</button> <button class="btn alt" id="bVil" style="display:none">Wioska elfów ▶</button> <button class="btn alt" id="bFab" style="display:none">Fabryka zabawek ▶</button> <button class="btn alt" id="bHall" style="display:none">Hala produkcyjna ▶</button> <button class="btn alt" id="bMag" style="display:none">Magazyn ▶</button> <button class="btn alt" id="bBob" style="display:none">Pościg ▶</button> <button class="btn alt" id="bPal" style="display:none">Poziom 4: Pałac ▶</button> <button class="btn alt" id="bTower" style="display:none">Wieża luster ▶</button> <button class="btn alt" id="bThrone" style="display:none">Sala tronowa ▶</button> <button class="btn alt" id="bRank">🏆 Ranking</button>
+      <div class="tRow"><button class="btn" id="bPlay" disabled>Ładowanie…</button>
+      <div id="lvDD"><button class="btn alt" id="bLv" aria-expanded="false">📜 Wybierz poziom ▾</button>
+        <div id="lvMenu" hidden>
+          <details id="dP1"><summary>1 · Kaczor ucieka do sauny</summary><div class="lvList" id="p1List"></div></details>
+          <details id="dP2"><summary>2 · Świąteczne przygotowania Kaki</summary><div class="lvList"><a class="lv" href="przygotowania/">Salon Kaki — 7 zadań przed Wigilią</a></div></details>
+          <details id="dP3" open><summary>3 · Świąteczna Przygoda Kaczorów</summary><div class="lvList"><button class="lv" id="bP3Start">Poziom 1: Nad osiedlem (od początku)</button><button class="lv" id="bTent" style="display:none">Namiot Maryańskiej</button><button class="lv" id="bLvl2" style="display:none">Poziom 2: Las</button><button class="lv" id="bCot" style="display:none">Chatka Jugo</button><button class="lv" id="bLvl3" style="display:none">Poziom 3: Biegun</button><button class="lv" id="bVil" style="display:none">Wioska elfów</button><button class="lv" id="bFab" style="display:none">Fabryka zabawek</button><button class="lv" id="bHall" style="display:none">Hala produkcyjna</button><button class="lv" id="bMag" style="display:none">Magazyn</button><button class="lv" id="bBob" style="display:none">Pościg</button><button class="lv" id="bPal" style="display:none">Poziom 4: Pałac</button><button class="lv" id="bTower" style="display:none">Wieża luster</button><button class="lv" id="bThrone" style="display:none">Sala tronowa</button></div></details>
+        </div></div>
+      <button class="btn alt" id="bRank">🏆 Ranking</button></div>
       <p class="help" id="helpTouch" style="display:none">Przesuwaj palcem po ekranie, żeby sterować saniami · ❄ śnieżka Kaczora · 🎁 prezent od Mikołaja · 🦌 fala światła z nosa Rudolfa (czyści niebo)<br>Zrzucaj prezenty, gdy komin świeci na złoto, i nie daj się zatrzymać krukom, goblinom Grincha i elfom Inez!</p>
       <p class="help" id="helpKeys">◀ ▶ ▲ ▼ / WASD — lot sań · <b>Spacja</b> / J — śnieżka Kaczora · <b>X</b> / K — prezent od Mikołaja · <b>C</b> / L — fala światła z nosa Rudolfa (czyści niebo, 2 na poziom)<br>Zrzucaj prezenty prosto do kominów i nie daj się zatrzymać krukom, goblinom Grincha i elfom Inez! · P — pauza · M — dźwięk</p>
     </div>
@@ -1021,7 +1035,12 @@ function setMute(m){ muted=m; try{ localStorage.setItem('pn-mute',m?'1':'0'); }c
 $('bPlay').onclick=()=>{ ac(); startCut('home'); };
 let TRI_AT=1; try{ TRI_AT=+localStorage.getItem('tri-at')||(localStorage.getItem('pn-level')?3:1); }catch(e){} // where a player of the whole trilogy is: 1 escape, 2 preparations, 3 this adventure
 const TRI_FWD=!location.search&&TRI_AT<3; // a bare link for someone who has not finished parts 1-2 starts the trilogy from its first unfinished part
-$('triP3').onclick=e=>{ e.preventDefault(); try{ localStorage.setItem('tri-at','3'); }catch(err){} location.href='./?menu'; };
+{ const menu=$('lvMenu'), bl=$('bLv'), tog=o=>{ menu.hidden=!o; bl.setAttribute('aria-expanded',o); bl.textContent=o?'📜 Wybierz poziom ▴':'📜 Wybierz poziom ▾'; };
+  bl.onclick=e=>{ e.stopPropagation(); tog(menu.hidden); }; menu.onclick=e=>{ e.stopPropagation(); if(e.target.closest('.lv')) tog(false); }; document.addEventListener('click',()=>tog(false)); addEventListener('keydown',e=>{ if(e.key==='Escape') tog(false); });
+  const P1=["Osiedle", "Las brzozowy", "Zamarznięte jezioro", "Jarmark świąteczny", "Stok narciarski", "Lodowa jaskinia", "Bałtyk zimą", "Tatry i paralotnia", "Gorące źródła", "Wioska saun"]; let b1=0; try{ b1=+localStorage.getItem('kds-level')||0; }catch(err){}
+  $('p1List').innerHTML=P1.map((n,k)=>`<a class="lv${k>b1?' lock':''}" href="ucieczka/?level=${k+1}">${k+1}. ${n}${k>b1?' 🔒':''}</a>`).join('');
+  $('bP3Start').onclick=()=>{ try{ localStorage.setItem('tri-at','3'); }catch(err){} tog(false); ac(); startCut('home'); };
+  if(TRI_AT<3){ $('dP3').open=false; $(TRI_AT===2?'dP2':'dP1').open=true; } }
 if(TRI_FWD) $('bPlay').onclick=()=>{ location.href=TRI_AT===2?'przygotowania/':'ucieczka/'; };
 const QS0=new URLSearchParams(location.search);
 // test links: ?tent opens Maryańska's tent, ?cut the landing cutscene (the button gives the browser the click it needs for sound)
