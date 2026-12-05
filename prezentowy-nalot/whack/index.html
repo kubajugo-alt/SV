@@ -62,7 +62,7 @@ const IMG={}; ['bg','inez_up','inez_up2','inez_hit','inez_gold','kaka_up','mik_u
 // ---------- sound ----------
 let muted=false; try{ muted=localStorage.getItem('pn-mute')==='1'; }catch(e){}
 const music=new Audio('../audio/music_palace.mp3'); music.loop=true; music.volume=.35;
-const VO={hit:['../wioska/audio/qb_hit1.mp3','../wioska/audio/qb_hit2.mp3'],kaka:['../wioska/audio/ka_hit_any.mp3'],mik:['../wioska/audio/mk_hit_any.mp3'],end:['../audio/ni3_down.mp3']};
+const VO={hit:['../wioska/audio/qb_hit1.mp3','../wioska/audio/qb_hit2.mp3'],kaka:['../wioska/audio/ka_note_hit.mp3','../wioska/audio/ka_inez_hit.mp3'],mik:['../wioska/audio/mk_hit_any.mp3'],end:['../audio/ni3_down.mp3']};
 let voice=null; function say(k,force){ if(muted) return; if(voice&&!voice.ended&&!force) return; if(voice) voice.pause(); const l=VO[k]; voice=new Audio(l[Math.random()*l.length|0]); voice.volume=.9; voice.play().catch(()=>{}); }
 let AC=null; function ac(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} }
 function tone(f0,f1,d,v,type){ if(muted||!AC) return; const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime; o.type=type||'sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }
