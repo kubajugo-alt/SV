@@ -15,6 +15,7 @@ Part 3 of the Christmas trilogy. All three parts are played as one game on https
   - Part 1 lists its 10 levels; locked ones are greyed with 🔒. Its progress is read from `kds-level`, and a level opens as `ucieczka/?level=N`.
   - Part 2 is a single link to the living room.
   - Part 3 lists "Poziom 1 (od początku)" plus the chapters already unlocked (tent, forest, cottage … throne room).
+  - A fourth section, "🎮 Minigry", links to *Whack-a-Inez* (`whack/`) and *Inez na łowach* (`arcade/`). When `arcade/` is opened on its own, not in the factory overlay, it gets a "◀ Menu główne" button.
   - The section of the part the player is in opens first. Esc or a click outside closes it.
 - A player who has not finished parts 1–2 gets "Graj od początku — część 1" on a bare link, or "Graj dalej — część 2" after part 1. Progress is kept in `localStorage` `tri-at` (1, 2 or 3). Anyone who already has progress in this game counts as 3.
 - Links with a query string (`?kara`, `?level=…`, `?menu`) always open this game.
@@ -147,3 +148,23 @@ The title screen gets "Różowy Pałac", "Wieża luster" and "Sala tronowa" butt
 - Music (including the North Pole track) and most sound effects come from *Kaczor do sauny!*; sleigh bells and small blips are synthesised with Web Audio.
 
 Single static `index.html`, no build. Best score per level is kept in `localStorage`.
+
+
+## Whack-a-Inez (`whack/`)
+
+A separate whack-a-mole minigame in front of Inez's pink palace, opened from "🎮 Minigry" in the title-screen menu.
+
+- **Holes and round:** nine snow holes in three rows in perspective, and 60 seconds.
+- **Who pops up:**
+  - Inez (blowing a kiss or taking a selfie): +10.
+  - Golden Inez (rare, short): +50.
+  - Kaka and Mikołaj: −30 if hit. Hitting them also resets the streak.
+- **Streaks:** 5 hits in a row give ×2 and 10 give ×3. A miss resets the streak.
+- **Difficulty:** characters pop up faster and stay up for less time as the clock runs down.
+- **Feedback:** a hit Inez swaps to her dizzy sprite with circling stars. Hit Kaka or Mikołaj shows 💢.
+- **Controls and saving:** the mouse cursor or a tap is a candy-cane mallet that swings. The best score is kept in `localStorage` `wai-best`.
+- **Art:** Gemini, cut out from magenta. It covers four Inez sprites (kiss, selfie, dizzy, gold), Kaka, Mikołaj, the mallet and the palace-garden background.
+- **Sound:**
+  - Music is the palace track. Hits and pops are WebAudio effects.
+  - Voices reuse existing lines: Inez's tower-boss hit lines (`wioska/audio/qb_hit*`), Kaka's and Mikołaj's "ouch" lines, and Inez's `ni3_down` at the end.
+  - No new lines were recorded, because the ElevenLabs credits had run out.

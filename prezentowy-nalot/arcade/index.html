@@ -258,5 +258,7 @@ let last=performance.now();
 function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now; let left=dt; while(left>0){ const s=Math.min(left,1/120); update(s); left-=s; } if(grid) draw(); requestAnimationFrame(loop); }
 fit(); reset(true); requestAnimationFrame(loop);
 </script>
+<script>/* opened on its own from the trilogy menu (not in the factory overlay): a way back to the main menu */
+if(window.self===window.top){ const b=document.createElement('a'); b.href='../?menu'; b.textContent='◀ Menu główne'; b.style.cssText='position:fixed;left:12px;top:10px;z-index:50;background:#2f7d4a;color:#fff;font:800 15px "Baloo 2",sans-serif;text-decoration:none;padding:6px 14px;border-radius:999px;box-shadow:0 3px 0 #1d4a2e'; document.body.append(b); }</script>
 </body>
 </html>
