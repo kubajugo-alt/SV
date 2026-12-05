@@ -166,5 +166,5 @@ A separate whack-a-mole minigame in front of Inez's pink palace, opened from "�
 - **Art:** Gemini, cut out from magenta. It covers four Inez sprites (kiss, selfie, dizzy, gold), Kaka, Mikołaj, the mallet and the palace-garden background.
 - **Sound:**
   - Music is the palace track. Hits and pops are WebAudio effects.
-  - Voices reuse existing lines: Inez's tower-boss hit lines (`wioska/audio/qb_hit*`), Kaka's and Mikołaj's "ouch" lines, and Inez's `ni3_down` at the end.
+  - Voices reuse existing lines: Inez's tower-boss hit lines `wioska/audio/qb_hit1` and `qb_hit2` (`qb_hit3`, „Moje lustra!…”, is left out because the minigame has no mirrors), Kaka's and Mikołaj's "ouch" lines, and Inez's `ni3_down` at the end.
   - No new lines were recorded, because the ElevenLabs credits had run out.
