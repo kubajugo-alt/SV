@@ -152,15 +152,15 @@ function hurt(){ if(P.dead||P.win) return; P.dead=.001; P.spray=0; sfx('hurt',.7
 function updInez(dt){ const S=STAGES[stageI];
   if(P.dead){ P.dead+=dt; if(P.dead>3.2){ lives--; if(lives<=0) return gameOver(); newStageKeepScore(); } return; }
   if(P.win){ P.win+=dt; return; }
-  P.t+=dt; if(P.spray>0){ P.spray-=dt; if(P.spray<=0) floats.push({x:P.x,y:P.y-100,txt:'lakier się skończył',t:0,small:1}); }
+  P.t+=dt; if(P.spray>0){ P.spray-=dt; if(P.spray<=0){ P.spray=0; floats.push({x:P.x,y:P.y-100,txt:'lakier się skończył',t:0,small:1}); }}
   if(P.lad){ // climbing
     const l=P.lad, yb=sy(l.lo,l.x), yt=sy(l.lo+1,l.x); let mv=0; if(keys.up) mv=-1; else if(keys.down) mv=1;
     P.y+=mv*120*dt; if(mv) P.walkT+=dt;
     if(P.y<=yt){ P.y=yt; P.g=l.lo+1; P.lad=null; } else if(P.y>=yb){ P.y=yb; P.g=l.lo; P.lad=null; }
     return; }
   if(!P.air){
-    if(keys.up&&!P.spray){ const l=ladAt(P.x,P.g,true); if(l){ P.lad=l; P.x=l.x; return; } }
-    if(keys.down&&!P.spray){ const l=ladAt(P.x,P.g,false); if(l){ P.lad=l; P.x=l.x; P.y+=2; return; } }
+    if(keys.up&&!(P.spray>0)){ const l=ladAt(P.x,P.g,true); if(l){ P.lad=l; P.x=l.x; return; } }
+    if(keys.down&&!(P.spray>0)){ const l=ladAt(P.x,P.g,false); if(l){ P.lad=l; P.x=l.x; P.y+=2; return; } }
     P.vx=(keys.right?1:0)-(keys.left?1:0); if(P.vx) P.face=P.vx; P.vx*=165;
     if(keys.jump&&!P.jHeld){ P.air=true; P.vy=-390; P.jumpY=P.y; P.jHeld=true; sfx('jump',.45); P.jumped=new Set(); }
   } else P.vy+=1250*dt;
