@@ -15,7 +15,7 @@ Part 3 of the Christmas trilogy. All three parts are played as one game on https
   - Part 1 lists its 10 levels; locked ones are greyed with 🔒. Its progress is read from `kds-level`, and a level opens as `ucieczka/?level=N`.
   - Part 2 is a single link to the living room.
   - Part 3 lists "Poziom 1 (od początku)" plus the chapters already unlocked (tent, forest, cottage … throne room).
-  - A fourth section, "🎮 Minigry", links to *Wielki Wyścig Mikołaja* (`wyscig/`), *Ucieczka z lochu* (`loch/`), *Whack-a-Inez* (`whack/`) and *Inez na łowach* (`arcade/`). When `arcade/` is opened on its own, not in the factory overlay, it gets a "◀ Menu główne" button.
+  - A fourth section, "🎮 Minigry", links to *Wielki Wyścig Mikołaja* (`wyscig/`), *Ucieczka z lochu* (`loch/`), *Zosia-Dentystka* (`zeby/`), *Whack-a-Inez* (`whack/`) and *Inez na łowach* (`arcade/`). When `arcade/` is opened on its own, not in the factory overlay, it gets a "◀ Menu główne" button.
   - The section of the part the player is in opens first. Esc or a click outside closes it.
 - A player who has not finished parts 1–2 gets "Graj od początku — część 1" on a bare link, or "Graj dalej — część 2" after part 1. Progress is kept in `localStorage` `tri-at` (1, 2 or 3). Anyone who already has progress in this game counts as 3.
 - Links with a query string (`?kara`, `?level=…`, `?menu`) always open this game.
@@ -233,6 +233,43 @@ A separate climbing platform level in the classic "climb the beams, jump the rol
   - Voices reuse existing lines: Kaka's „Dobra, teraz ja. Według listy!”, „I nie ma prezentu w tym roku!”, „Posprzątane. Następny!”, „Au! Moja fryzura!”, and Inez's „Mój makijaż!…”.
   - All other dialogue is speech bubbles.
 - **Test hook:** `window.__loch`.
+
+## Zosia-Dentystka (`zeby/`)
+
+An Arkanoid-style minigame with teeth instead of bricks. Zosia, a new character (a cheerful young dentist in a white coat and Santa hat), holds a giant candy-cane toothbrush over her head. The brush is the paddle, and she shoots a minty pearl that cures every tooth it hits.
+
+- **Teeth:**
+
+  | Tooth | Hits needed | Points |
+  |---|---|---|
+  | Clean tooth | 1 | 10 |
+  | Caries | 2 | 20 |
+  | Candy-stuck tooth | 3 | 30 |
+  | Gold crown | Unbreakable | – |
+
+  A damaged tooth changes its sprite (candy → caries → clean).
+- **Bacteria:** from level 2, cheeky green germs drift around the mouth. Hitting one with the ball or a toothpaste shot gives +50.
+- **Power-ups:** about 1 in 6 cured teeth drops one.
+
+  | Power-up | Effect |
+  |---|---|
+  | Toothpaste | Toothpaste laser for 10 s |
+  | Golden brush | Wide paddle |
+  | Mouthwash | Splits every ball into three |
+  | Floss | Catches the ball |
+  | Heart tooth | +1 life |
+  | Lollipop (bad) | Shrinks the brush |
+
+- **Levels:** 5 – *Pierwszy przegląd*, *Szeroki uśmiech*, *Choinkowa szczęka*, *Serduszko*, *Złoty uśmiech Kaki*. Clearing one gives +500, and finishing the game adds 500 per spare life.
+- **Lives and score:** 3 lives; the best score is saved in `zeby-best`.
+- **Controls:**
+  - Mouse, finger or ← → move the brush.
+  - Click, tap, Space or ↑ launches the ball, or fires toothpaste while the toothpaste power-up is active.
+- **Ball:** the bounce angle depends on where the ball hits the brush. The ball is sub-stepped so it never tunnels through a tooth.
+- **Art:** Gemini, with magenta cutouts. Includes the mouth-stage background and three Zosia poses (holding, oops, happy).
+- **Voices:** Zosia's 15 lines are Higgsfield TTS with the preset voice "Chloe" (`zeby/audio/zs_*.mp3`).
+- **Music:** `audio/music_title.mp3`.
+- **Test hook:** `window.__zeby`.
 
 ## Whack-a-Inez (`whack/`)
 

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Zosia-Dentystka</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lobster&subset=latin-ext&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#1a0a14;overflow:hidden;font-family:'Baloo 2',sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);container-type:size}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:none}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(30,6,20,.55);z-index:4}
+.hidden{display:none!important}
+.card{background:rgba(245,255,252,.97);color:#20434a;border-radius:3cqh;padding:3cqh 3.6cqw;text-align:center;max-width:66cqw;box-shadow:0 2cqh 6cqh rgba(0,0,0,.5);border:.5cqh solid #6fd6c4;cursor:default}
+.card h1{font:400 8.5cqh 'Lobster',cursive;margin:0;color:#1f9b8a;line-height:1.05}
+.card h2{font:400 7cqh 'Lobster',cursive;margin:0 0 1cqh;color:#1f9b8a}
+.card p{font-size:2.7cqh;line-height:1.38;margin:1.1cqh 0}
+.hero{display:flex;align-items:center;gap:2cqw;text-align:left}
+.hero img{height:24cqh}
+.legend{display:flex;gap:1.2cqw;justify-content:center;margin:1.2cqh 0;flex-wrap:wrap}
+.legend div{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:1.9cqh;width:8.2cqw;line-height:1.15}
+.legend i{width:6.5cqh;height:6.5cqh;background:center/contain no-repeat;display:block;margin-bottom:.4cqh}
+.btns{display:flex;gap:1.4cqw;justify-content:center;flex-wrap:wrap;margin-top:1.6cqh}
+.btn{font:inherit;font-weight:800;font-size:3.1cqh;border:0;border-radius:999px;padding:.4em 1.4em;background:#1f9b8a;color:#fff;cursor:pointer;box-shadow:0 .6cqh 0 #11594f}
+.btn.alt{background:#c23a5a;box-shadow:0 .6cqh 0 #7a1f35}
+.btn:active{transform:translateY(.4cqh)}
+#top{position:absolute;top:1.2cqh;right:1.2cqw;display:flex;gap:.8cqw;z-index:5}
+#top button{width:6cqh;height:6cqh;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:2.8cqh;cursor:pointer}
+#bar{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:2.2cqh;font-weight:600;background:rgba(0,0,0,.45);padding:.5cqh;pointer-events:none;z-index:3}
+#res{font-size:3.2cqh!important;font-weight:800}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <div id="bar" class="hidden">mysz / palec ← → szczoteczka · klik lub spacja: wystrzel kulkę (z pastą: strzelaj pastą) · strzałki też działają</div>
+  <div id="top"><button id="bMute" title="Dźwięk">🔊</button><button id="bHome" title="Menu główne">🏠</button></div>
+  <div id="start" class="ov"><div class="card">
+    <div class="hero"><img src="art/zosia_happy.webp" alt=""><div>
+      <h1>Zosia-Dentystka</h1>
+      <p>Święta, pierniki, cukierki… i zęby w opałach! Zosia strzela miętową kulką i odbija ją wielką szczoteczką. Każdy trafiony ząb zostaje wyleczony. Wylecz całą szczękę, zanim kulka ucieknie!</p>
+    </div></div>
+    <div class="legend">
+      <div><i style="background-image:url(art/t_white.webp)"></i>ząb<br>1 trafienie</div>
+      <div><i style="background-image:url(art/t_caries.webp)"></i>próchnica<br>2 trafienia</div>
+      <div><i style="background-image:url(art/t_candy.webp)"></i>cukierek<br>3 trafienia</div>
+      <div><i style="background-image:url(art/t_gold.webp)"></i>złota korona<br>nie do ruszenia</div>
+      <div><i style="background-image:url(art/bact.webp)"></i>bakteria<br>+50</div>
+    </div>
+    <div class="legend">
+      <div><i style="background-image:url(art/it_paste.webp)"></i>pasta<br>strzelanie</div>
+      <div><i style="background-image:url(art/it_brush.webp)"></i>wielka<br>szczoteczka</div>
+      <div><i style="background-image:url(art/it_rinse.webp)"></i>płukanka<br>3 kulki</div>
+      <div><i style="background-image:url(art/it_floss.webp)"></i>nitka<br>łapie kulkę</div>
+      <div><i style="background-image:url(art/it_heart.webp)"></i>ząbek-serce<br>+1 życie</div>
+      <div><i style="background-image:url(art/it_candy.webp)"></i>lizak<br>kurczy szczotkę!</div>
+    </div>
+    <div class="btns"><button class="btn" id="bGo">Do gabinetu! 🦷</button><button class="btn alt" onclick="location.href='../?menu'">◀ Menu główne</button></div>
+    <p id="best0" style="font-size:2.2cqh;margin-bottom:0"></p>
+  </div></div>
+  <div id="end" class="ov hidden"><div class="card">
+    <h2 id="eTitle">Koniec wizyty</h2>
+    <p id="res"></p><p id="rate"></p>
+    <div class="btns"><button class="btn" id="bAgain">Jeszcze raz 🦷</button><button class="btn alt" onclick="location.href='../?menu'">◀ Menu główne</button></div>
+  </div></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id), cv=$('cv'), c=cv.getContext('2d'), W=1280, H=720;
+const IMG={}; ['bg','zosia_hold','zosia_oops','zosia_happy','t_white','t_caries','t_candy','t_gold','brush','bact','it_paste','it_brush','it_floss','it_rinse','it_candy','it_heart'].forEach(n=>{ IMG[n]=new Image(); IMG[n].src='art/'+n+'.webp'; });
+const ok=i=>i&&i.complete&&i.naturalWidth>0;
+// ---------- sound ----------
+let muted=false; try{ muted=localStorage.getItem('pn-mute')==='1'; }catch(e){}
+const music=new Audio('../audio/music_title.mp3'); music.loop=true; music.volume=.3;
+let voice=null, vCd=0;
+function say(k,force){ if(muted) return false; if(!force&&(vCd>0||(voice&&!voice.ended))) return false; if(voice) voice.pause(); voice=new Audio('audio/'+k+'.mp3'); voice.volume=.95; voice.play().catch(()=>{}); vCd=2.5; music.volume=.15; voice.onended=()=>{ music.volume=.3; }; return true; }
+let AC=null; function ac(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} }
+function tone(f0,f1,d,v,type){ if(muted||!AC) return; const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime; o.type=type||'sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }
+const SFX={pad:()=>tone(330,500,.08,.15,'triangle'), wall:()=>tone(260,240,.05,.08,'square'), tooth:()=>tone(900,1300,.09,.13,'sine'), crack:()=>tone(500,300,.08,.14,'triangle'), gold:()=>tone(1800,1700,.15,.1,'square'), cure:()=>{ [1047,1319,1568].forEach((f,i)=>setTimeout(()=>tone(f,f,.12,.1,'sine'),i*45)); }, power:()=>{ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.1,.12,'triangle'),i*60)); }, bad:()=>tone(300,120,.35,.2,'sawtooth'), lose:()=>tone(440,110,.6,.2,'triangle'), shot:()=>tone(1400,600,.08,.07,'square'), bact:()=>tone(200,60,.2,.2,'sawtooth')};
+function setMute(m){ muted=m; try{ localStorage.setItem('pn-mute',m?'1':'0'); }catch(e){} $('bMute').textContent=m?'🔇':'🔊'; if(m){ music.pause(); if(voice) voice.pause(); } else if(state==='play') music.play().catch(()=>{}); }
+$('bMute').onclick=()=>setMute(!muted);
+$('bHome').onclick=()=>{ location.href='../?menu'; };
+
+// ---------- levels: w = clean tooth (1 hit), c = caries (2), s = candy (3), g = gold crown (unbreakable) ----------
+const LEVELS=[
+ {name:'Pierwszy przegląd',map:['wwwwwwwwwwwww','wwcwwwcwwwcww','wwwwwwwwwwwww','cwwcwwwwwcwwc']},
+ {name:'Szeroki uśmiech',map:['ccc.......ccc','wwwc.....cwww','.wwwc...cwww.','..wwwcccwww..','...wwwwwww...','....sssss....']},
+ {name:'Choinkowa szczęka',map:['......s......','.....wcw.....','....wwsww....','...wcwwwcw...','..wwswwwsww..','.wcwwwcwwwcw.','.....ggg.....']},
+ {name:'Serduszko',map:['..sss...sss..','.scccs.scccs.','scwwwcscwwwcs','scwwwwwwwwwcs','.scwwwwwwwcs.','..scwwwwwcs..','...scwwwcs...']},
+ {name:'Złoty uśmiech Kaki',map:['sssssssssssss','cgcgcgcgcgcgc','wwwwwwwwwwwww','s.s.s.s.s.s.s','ccccccccccccc','g...g...g...g']},
+];
+const COLS=13, CW=76, CH=64, X0=(W-COLS*CW)/2, Y0=84, WALL_L=X0-24, WALL_R=X0+COLS*CW+24, TOP=70;
+const HP={w:1,c:2,s:3,g:99}, PTS={w:10,c:20,s:30}, TIMG=['', 't_white','t_caries','t_candy'];
+const PADY=588, BR=11;
+// ---------- state ----------
+let state='title', lvl=0, score=0, lives=3, best=0, teeth=[], balls=[], caps=[], shots=[], bacts=[], parts=[], floats=[];
+let pad={x:W/2,w:170,tw:170,wideT:0,smallT:0,laserT:0,stickyT:0,cool:0}, face='zosia_hold', faceT=0, msg=null, nextT=0, bactT=8, shake=0, firstCaries=true;
+try{ best=+localStorage.getItem('zeby-best')||0; }catch(e){} setMute(muted);
+$('best0').textContent=best?`Twój rekord: ${best} pkt`:'';
+function speed(){ return 440+lvl*45; }
+function loadLevel(n){ lvl=n; teeth=[]; LEVELS[n].map.forEach((row,r)=>[...row].forEach((ch,col)=>{ if(ch==='.') return; teeth.push({x:X0+col*CW,y:Y0+r*CH,w:CW,h:CH,k:ch,hp:HP[ch],wob:0,born:r*.06+col*.02}); }));
+  caps=[]; shots=[]; bacts=[]; bactT=lvl>=1?7:999; resetBall(); msg={t:2.2,txt:`Plansza ${n+1}: ${LEVELS[n].name}`}; }
+function resetBall(){ balls=[{x:pad.x,y:PADY-BR-2,vx:0,vy:0,stuck:true,off:0}]; pad.wideT=pad.smallT=pad.laserT=pad.stickyT=0; }
+function start(){ ac(); score=0; lives=3; pad.x=W/2; loadLevel(0); state='play'; face='zosia_hold'; ['start','end'].forEach(i=>$(i).classList.add('hidden')); $('bar').classList.remove('hidden'); setTimeout(()=>$('bar').classList.add('hidden'),12000);
+  if(!muted){ music.currentTime=0; music.play().catch(()=>{}); } say('zs_start',true); }
+function endGame(won){ state='end'; music.pause(); $('bar').classList.add('hidden'); const nb=score>best; if(nb){ best=score; try{ localStorage.setItem('zeby-best',best); }catch(e){} }
+  $('eTitle').textContent=won?'Wszystkie zęby zdrowe! 🦷✨':'Koniec wizyty';
+  $('res').textContent=`${score} pkt · plansza ${lvl+1}/${LEVELS.length}${nb?' · nowy rekord! 🏆':` · rekord: ${best}`}`;
+  $('rate').textContent=won?'Zosia wręcza ci złotą szczoteczkę. Najczystszy uśmiech na biegunie!':lvl>=3?'Prawie cała szczęka wyleczona. Brawo!':lvl>=1?'Niezły przegląd! Jeszcze kilka plomb i będzie idealnie.':'Pacjent uciekł z fotela. Spróbuj jeszcze raz!';
+  say(won?'zs_win':'zs_over',true); $('end').classList.remove('hidden'); }
+$('bGo').onclick=start; $('bAgain').onclick=start;
+// ---------- input ----------
+const K={};
+addEventListener('keydown',e=>{ if(['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){ K[e.code]=1; e.preventDefault(); } if(['Space','ArrowUp','KeyW'].includes(e.code)){ e.preventDefault(); fire(); } if(e.code==='KeyM') setMute(!muted); });
+addEventListener('keyup',e=>{ K[e.code]=0; });
+function toCanvas(e){ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H}; }
+cv.addEventListener('pointermove',e=>{ pad.x=toCanvas(e).x; });
+cv.addEventListener('pointerdown',e=>{ pad.x=toCanvas(e).x; fire(); });
+function fire(){ if(state!=='play') return; ac(); let launched=false;
+  balls.forEach(b=>{ if(b.stuck){ b.stuck=false; const a=(b.off/(pad.w/2))*.9 + (Math.random()-.5)*.15; const v=speed(); b.vx=Math.sin(a)*v; b.vy=-Math.cos(a)*v; launched=true; } });
+  if(launched){ tone(600,1200,.12,.12,'triangle'); return; }
+  if(pad.laserT>0&&pad.cool<=0){ pad.cool=.32; shots.push({x:pad.x-pad.w/2+14,y:PADY-6},{x:pad.x+pad.w/2-14,y:PADY-6}); SFX.shot(); } }
+// ---------- helpers ----------
+function burst(x,y,cols,n){ for(let i=0;i<n;i++){ const a=Math.random()*6.28, v=80+Math.random()*260; parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-100,t:.8,col:cols[i%cols.length],r:3+Math.random()*4,star:i%3===0}); } }
+function addFloat(x,y,txt,col){ floats.push({x,y,txt,col:col||'#fff',t:0}); }
+function hitTooth(t,byShot){
+  if(t.k==='g'){ t.wob=.25; SFX.gold(); if(Math.random()<.25) say('zs_gold'); return; }
+  t.hp--; t.wob=.25;
+  if(t.hp<=0){ teeth.splice(teeth.indexOf(t),1); const p=PTS[t.k]; score+=p; SFX.cure(); burst(t.x+t.w/2,t.y+t.h/2,['#ffffff','#bff3ea','#ffe28a'],14); addFloat(t.x+t.w/2,t.y+t.h/2,'+'+p);
+    if(Math.random()<.17) dropCap(t.x+t.w/2,t.y+t.h/2); if(Math.random()<.14) say(Math.random()<.5?'zs_hit1':'zs_hit2'); }
+  else { SFX.crack(); burst(t.x+t.w/2,t.y+t.h/2,['#c8a060','#fff6d0'],6); if(firstCaries||Math.random()<.06){ if(say('zs_caries')) firstCaries=false; } } }
+const CAPS=[['it_paste',3],['it_brush',3],['it_rinse',2.2],['it_floss',2],['it_candy',2],['it_heart',.8]];
+function dropCap(x,y){ let r=Math.random()*CAPS.reduce((a,b)=>a+b[1],0), k=CAPS[0][0]; for(const [n,w] of CAPS){ if((r-=w)<=0){ k=n; break; } } caps.push({x,y,k,t:0}); }
+function catchCap(k){ SFX.power();
+  if(k==='it_brush'){ pad.wideT=15; pad.smallT=0; say('zs_wide',true); addFloat(pad.x,PADY-60,'Wielka szczoteczka!','#bff3ea'); }
+  if(k==='it_candy'){ pad.smallT=10; pad.wideT=0; SFX.bad(); say('zs_candy',true); addFloat(pad.x,PADY-60,'Lizak! Szczoteczka maleje','#ff9aa8'); }
+  if(k==='it_paste'){ pad.laserT=10; say('zs_paste',true); addFloat(pad.x,PADY-60,'Pasta laserowa! Klikaj!','#bff3ea'); }
+  if(k==='it_floss'){ pad.stickyT=15; say('zs_floss',true); addFloat(pad.x,PADY-60,'Nitka łapie kulkę','#bff3ea'); }
+  if(k==='it_heart'){ lives=Math.min(5,lives+1); addFloat(pad.x,PADY-60,'+1 życie','#ffb3c7'); }
+  if(k==='it_rinse'){ const nb=[]; balls.forEach(b=>{ if(b.stuck) return; const v=Math.hypot(b.vx,b.vy); [-.35,.35].forEach(d=>{ const a=Math.atan2(b.vx,-b.vy)+d; nb.push({x:b.x,y:b.y,vx:Math.sin(a)*v,vy:-Math.abs(Math.cos(a)*v),stuck:false,off:0}); }); }); balls.push(...nb.slice(0,8)); say('zs_multi',true); addFloat(pad.x,PADY-60,'Płukanka: 3 kulki!','#bff3ea'); } }
+// ball vs rectangle; returns true and reflects on hit
+function collideRect(b,x,y,w,h){ const cx=Math.max(x,Math.min(b.x,x+w)), cy=Math.max(y,Math.min(b.y,y+h)), dx=b.x-cx, dy=b.y-cy; if(dx*dx+dy*dy>BR*BR) return false;
+  const ol=b.x+BR-x, or=x+w-(b.x-BR), ot=b.y+BR-y, ob=y+h-(b.y-BR), m=Math.min(ol,or,ot,ob);
+  if(m===ol){ b.vx=-Math.abs(b.vx); b.x=x-BR; } else if(m===or){ b.vx=Math.abs(b.vx); b.x=x+w+BR; } else if(m===ot){ b.vy=-Math.abs(b.vy); b.y=y-BR; } else { b.vy=Math.abs(b.vy); b.y=y+h+BR; } return true; }
+// ---------- update ----------
+function update(dt){ if(vCd>0) vCd-=dt; if(msg){ msg.t-=dt; if(msg.t<=0) msg=null; } if(faceT>0){ faceT-=dt; if(faceT<=0) face='zosia_hold'; } shake=Math.max(0,shake-dt);
+  if(state!=='play') return;
+  // paddle
+  const kv=(K.ArrowRight||K.KeyD?1:0)-(K.ArrowLeft||K.KeyA?1:0); pad.x+=kv*900*dt;
+  ['wideT','smallT','laserT','stickyT','cool'].forEach(k=>{ if(pad[k]>0) pad[k]-=dt; });
+  pad.tw=pad.wideT>0?270:pad.smallT>0?115:170; pad.w+=(pad.tw-pad.w)*Math.min(1,dt*8);
+  pad.x=Math.max(WALL_L+pad.w/2,Math.min(WALL_R-pad.w/2,pad.x));
+  if(nextT>0){ nextT-=dt; if(nextT<=0){ if(lvl+1>=LEVELS.length){ score+=lives*500; endGame(true); } else loadLevel(lvl+1); } return; }
+  // balls (sub-stepped so a fast ball never tunnels through a tooth)
+  for(const b of balls){ if(b.stuck){ b.x=pad.x+b.off; b.y=PADY-BR-2; continue; }
+    const steps=Math.ceil(Math.hypot(b.vx,b.vy)*dt/5);
+    for(let s=0;s<steps&&!b.dead;s++){ b.x+=b.vx*dt/steps; b.y+=b.vy*dt/steps;
+      if(b.x<WALL_L+BR){ b.x=WALL_L+BR; b.vx=Math.abs(b.vx); SFX.wall(); } if(b.x>WALL_R-BR){ b.x=WALL_R-BR; b.vx=-Math.abs(b.vx); SFX.wall(); } if(b.y<TOP+BR){ b.y=TOP+BR; b.vy=Math.abs(b.vy); SFX.wall(); }
+      // brush: the bounce angle depends on where the ball lands, like a real paddle
+      if(b.vy>0&&b.y+BR>=PADY&&b.y<PADY+14&&Math.abs(b.x-pad.x)<pad.w/2+BR){ const off=(b.x-pad.x)/(pad.w/2), a=Math.max(-1,Math.min(1,off))*1.05, v=Math.min(760,Math.hypot(b.vx,b.vy)*1.01);
+        b.vx=Math.sin(a)*v; b.vy=-Math.abs(Math.cos(a)*v); b.y=PADY-BR; SFX.pad(); if(pad.stickyT>0){ b.stuck=true; b.off=b.x-pad.x; } break; }
+      for(const t of teeth){ if(collideRect(b,t.x+3,t.y+2,t.w-6,t.h-4)){ hitTooth(t); break; } }
+      for(const g of bacts){ if(Math.hypot(b.x-g.x,b.y-g.y)<BR+34){ killBact(g); const a=Math.atan2(b.y-g.y,b.x-g.x), v=Math.hypot(b.vx,b.vy); b.vx=Math.cos(a)*v; b.vy=Math.sin(a)*v; break; } } }
+    // never let the ball go almost horizontal (it would bounce side to side forever)
+    const v=Math.hypot(b.vx,b.vy); if(Math.abs(b.vy)<v*.25){ b.vy=(b.vy<0?-1:1)*v*.25; b.vx=Math.sign(b.vx)*Math.sqrt(v*v-b.vy*b.vy); }
+    if(b.y>H+30) b.dead=true; }
+  balls=balls.filter(b=>!b.dead);
+  if(!balls.length){ lives--; SFX.lose(); say('zs_lose',true); face='zosia_oops'; faceT=1.6; shake=.3;
+    if(lives<=0){ endGame(false); return; } resetBall(); }
+  // capsules
+  for(const k of caps){ k.y+=170*dt; k.t+=dt; if(k.y>PADY-20&&k.y<PADY+30&&Math.abs(k.x-pad.x)<pad.w/2+20){ k.dead=true; catchCap(k.k); } if(k.y>H+40) k.dead=true; } caps=caps.filter(k=>!k.dead);
+  // toothpaste shots
+  for(const s of shots){ s.y-=900*dt; if(s.y<TOP) s.dead=true; for(const t of teeth){ if(s.x>t.x&&s.x<t.x+t.w&&s.y>t.y&&s.y<t.y+t.h){ s.dead=true; hitTooth(t,true); break; } } for(const g of bacts){ if(!s.dead&&Math.hypot(s.x-g.x,s.y-g.y)<36){ s.dead=true; killBact(g); } } } shots=shots.filter(s=>!s.dead);
+  // bacteria drift in from the top and wobble around the mouth
+  bactT-=dt; if(bactT<=0&&bacts.length<1+Math.floor(lvl/2)){ bactT=9+Math.random()*6; bacts.push({x:WALL_L+80+Math.random()*(WALL_R-WALL_L-160),y:TOP-40,vx:(Math.random()<.5?-1:1)*70,vy:60,t:0}); }
+  for(const g of bacts){ g.t+=dt; g.x+=(g.vx+Math.sin(g.t*2)*60)*dt; g.y+=g.vy*dt; if(g.x<WALL_L+40||g.x>WALL_R-40) g.vx*=-1; if(g.y>PADY-120&&g.vy>0) g.vy=-60; if(g.y<TOP+60&&g.vy<0&&g.t>3) g.vy=60;
+    if(g.y>PADY-60&&Math.abs(g.x-pad.x)<pad.w/2) killBact(g); }
+  bacts=bacts.filter(g=>!g.dead);
+  // level cleared?
+  if(!teeth.some(t=>t.k!=='g')){ score+=500; SFX.power(); say('zs_level',true); face='zosia_happy'; faceT=2.4; nextT=2.4; msg={t:2.4,txt:'Szczęka wyleczona! +500'}; balls.forEach(b=>{ b.stuck=true; b.off=0; }); }
+}
+function killBact(g){ if(g.dead) return; g.dead=true; score+=50; SFX.bact(); burst(g.x,g.y,['#9be15d','#d7ff9a','#ffffff'],16); addFloat(g.x,g.y,'+50','#d7ff9a'); if(Math.random()<.4) say('zs_bact'); }
+// ---------- drawing ----------
+function draw(){ c.save(); if(shake>0) c.translate((Math.random()-.5)*16*shake,(Math.random()-.5)*12*shake);
+  const bg=IMG.bg; if(ok(bg)) c.drawImage(bg,0,0,W,H); else { c.fillStyle='#4a1028'; c.fillRect(0,0,W,H); }
+  c.fillStyle='rgba(20,4,14,.28)'; c.fillRect(WALL_L,TOP,WALL_R-WALL_L,H-TOP);
+  c.strokeStyle='rgba(255,220,235,.35)'; c.lineWidth=3; c.strokeRect(WALL_L,TOP,WALL_R-WALL_L,H-TOP+10);
+  // teeth (pop in at level start, wobble when hit)
+  for(const t of teeth){ if(t.born>0){ t.born-=1/60; } const sc=t.born>0?0:Math.min(1,1+(t.wob>0?Math.sin(t.wob*40)*.08:0)); if(t.wob>0) t.wob-=1/60; const im=IMG[t.k==='g'?'t_gold':TIMG[Math.min(3,t.hp)]]; if(!ok(im)||sc<=0) continue;
+    const h=t.h+2, w=h*im.naturalWidth/im.naturalHeight; c.save(); c.translate(t.x+t.w/2,t.y+t.h/2); c.scale(sc,sc); c.drawImage(im,-w/2,-h/2,w,h); c.restore(); }
+  // bacteria
+  for(const g of bacts){ const im=IMG.bact; if(ok(im)){ const h=74, w=h*im.naturalWidth/im.naturalHeight; c.save(); c.translate(g.x,g.y); c.rotate(Math.sin(g.t*3)*.15); c.drawImage(im,-w/2,-h/2,w,h); c.restore(); } }
+  // capsules
+  for(const k of caps){ const im=IMG[k.k]; if(!ok(im)) continue; const h=54, w=h*im.naturalWidth/im.naturalHeight; c.save(); c.translate(k.x,k.y); c.rotate(Math.sin(k.t*5)*.25); c.shadowColor=k.k==='it_candy'?'#ff5a7a':'#8ff7e4'; c.shadowBlur=18; c.drawImage(im,-w/2,-h/2,w,h); c.restore(); }
+  // toothpaste shots
+  for(const s of shots){ c.fillStyle='#ffffff'; c.beginPath(); c.ellipse(s.x,s.y,6,14,0,0,6.3); c.fill(); c.fillStyle='#e8344a'; c.fillRect(s.x-2,s.y-10,4,6); c.fillStyle='#2fae8f'; c.fillRect(s.x-2,s.y+2,4,6); }
+  // Zosia under the brush, the brush is the paddle
+  const zf=IMG[face]; if(ok(zf)){ const zh=face==='zosia_hold'?175:150, zw=zh*zf.naturalWidth/zf.naturalHeight; c.drawImage(zf,pad.x-zw/2,PADY+(face==='zosia_hold'?4:22),zw,zh); }
+  const br=IMG.brush; if(ok(br)){ const bw=pad.w*1.12, bh=bw*br.naturalHeight/br.naturalWidth; c.save(); if(pad.laserT>0){ c.shadowColor='#8ff7e4'; c.shadowBlur=20; } if(pad.smallT>0){ c.shadowColor='#ff5a7a'; c.shadowBlur=20; } c.drawImage(br,pad.x-bw/2,PADY-bh*.42,bw,bh); c.restore();
+    if(pad.stickyT>0){ c.strokeStyle='rgba(255,255,255,.8)'; c.lineWidth=2; c.setLineDash([4,4]); c.beginPath(); c.moveTo(pad.x-pad.w/2,PADY-2); c.lineTo(pad.x+pad.w/2,PADY-2); c.stroke(); c.setLineDash([]); } }
+  // balls: minty fluoride pearls
+  for(const b of balls){ const g=c.createRadialGradient(b.x-4,b.y-4,2,b.x,b.y,BR+2); g.addColorStop(0,'#ffffff'); g.addColorStop(.6,'#bff3ea'); g.addColorStop(1,'#3fc1a8'); c.fillStyle='rgba(191,243,234,.25)'; c.beginPath(); c.arc(b.x,b.y,BR+6,0,6.3); c.fill(); c.fillStyle=g; c.beginPath(); c.arc(b.x,b.y,BR,0,6.3); c.fill(); }
+  if(state==='play'&&balls.some(b=>b.stuck)&&nextT<=0){ c.font='800 26px "Baloo 2"'; c.textAlign='center'; c.fillStyle='rgba(255,255,255,'+(.6+Math.sin(performance.now()/200)*.3)+')'; c.fillText('kliknij, żeby wystrzelić!',pad.x,PADY-46); }
+  // particles and floating texts
+  parts=parts.filter(p=>(p.t-=1/60)>0); parts.forEach(p=>{ p.x+=p.vx/60; p.y+=p.vy/60; p.vy+=500/60; c.globalAlpha=Math.min(1,p.t*2); c.fillStyle=p.col; if(p.star){ c.font=`${p.r*4}px sans-serif`; c.fillText('✦',p.x,p.y); } else { c.beginPath(); c.arc(p.x,p.y,p.r,0,6.3); c.fill(); } }); c.globalAlpha=1;
+  floats=floats.filter(f=>(f.t+=1/60)<1.1); floats.forEach(f=>{ c.globalAlpha=Math.max(0,1-f.t); c.font='800 30px "Baloo 2"'; c.textAlign='center'; c.lineWidth=5; c.strokeStyle='rgba(30,6,20,.8)'; c.strokeText(f.txt,f.x,f.y-f.t*50); c.fillStyle=f.col; c.fillText(f.txt,f.x,f.y-f.t*50); }); c.globalAlpha=1;
+  c.restore(); hud(); }
+function hud(){ if(state==='title') return;
+  c.fillStyle='rgba(30,6,20,.6)'; c.fillRect(0,0,W,58); c.font='800 30px "Baloo 2"'; c.textBaseline='middle'; c.textAlign='left'; c.fillStyle='#fff'; c.fillText('Punkty: '+score,24,30);
+  c.textAlign='center'; c.fillStyle='#bff3ea'; c.fillText(`${lvl+1}/${LEVELS.length} · ${LEVELS[lvl].name}`,W/2,30);
+  const hi=IMG.it_heart; for(let i=0;i<lives;i++){ if(ok(hi)) c.drawImage(hi,W-330+i*40,12,34,33); }
+  const fx=[]; if(pad.laserT>0) fx.push('🪥 pasta '+Math.ceil(pad.laserT)); if(pad.wideT>0) fx.push('↔ '+Math.ceil(pad.wideT)); if(pad.stickyT>0) fx.push('🧵 '+Math.ceil(pad.stickyT)); if(pad.smallT>0) fx.push('🍭 '+Math.ceil(pad.smallT));
+  if(fx.length){ c.font='700 22px "Baloo 2"'; c.textAlign='left'; c.fillStyle='#ffe28a'; c.fillText(fx.join('   '),24,84); }
+  c.textBaseline='alphabetic';
+  if(msg){ c.globalAlpha=Math.min(1,msg.t*2); c.font='400 58px Lobster'; c.textAlign='center'; c.lineWidth=8; c.strokeStyle='rgba(30,6,20,.85)'; c.strokeText(msg.txt,W/2,H/2+40); c.fillStyle='#fff'; c.fillText(msg.txt,W/2,H/2+40); c.globalAlpha=1; } }
+let last=performance.now();
+function loop(now){ const dt=Math.min(.033,(now-last)/1000); last=now; update(dt); draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.__zeby={get state(){return state},get teeth(){return teeth},get balls(){return balls},get pad(){return pad},get lvl(){return lvl},get score(){return score},get lives(){return lives},set lives(v){lives=v},start,loadLevel,dropCap,catchCap,fire};
+</script>
+</body>
+</html>
