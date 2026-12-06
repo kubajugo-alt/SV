@@ -236,6 +236,8 @@ A separate climbing platform level in the classic "climb the beams, jump the rol
 
 ## Whack-a-Inez (`whack/`)
 
+- **Soundtrack:** the song "Precz z Inez" (`whack/audio/precz_z_inez.mp3`, provided by the user). It loops from the start of every round.
+
 A separate whack-a-mole minigame in front of Inez's pink palace, opened from "🎮 Minigry" in the title-screen menu.
 
 - **Holes and round:** nine snow holes in three rows in perspective, and 60 seconds.
