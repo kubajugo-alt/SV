@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ucieczka z lochu</title>
+<meta property="og:title" content="Ucieczka z lochu — Inez kontra Królowa Świąt">
+<meta property="og:description" content="Inez ucieka z lochu pod pałacem. Na górze Królowa Kaka rzuca bombkami. Skacz, wspinaj się po drabinach, psikaj lakierem!">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lobster&subset=latin-ext&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0b0d1c;overflow:hidden;font-family:'Baloo 2',sans-serif;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);container-type:size}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(8,8,24,.6);z-index:6}
+.hidden{display:none!important}
+.card{background:rgba(255,246,250,.96);color:#4a1838;border-radius:3cqh;padding:3.2cqh 4cqw;text-align:center;max-width:66cqw;box-shadow:0 2cqh 6cqh rgba(0,0,0,.5);border:.5cqh solid #ff8ccf}
+.card h1{font:400 8.5cqh 'Lobster',cursive;margin:0;color:#d6337a;line-height:1.05}
+.card h2{font:400 7cqh 'Lobster',cursive;margin:0 0 1cqh;color:#d6337a}
+.card p{font-size:2.8cqh;line-height:1.4;margin:1.2cqh 0}
+.card small{display:block;font-size:2.3cqh;color:#9a4a72}
+.legend{display:flex;gap:1.6cqw;justify-content:center;margin:1.4cqh 0}
+.legend div{display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:2.1cqh;width:9.5cqw;line-height:1.15}
+.legend i{width:7cqh;height:7cqh;background:center/contain no-repeat;display:block;margin-bottom:.4cqh}
+.btns{display:flex;gap:1.4cqw;justify-content:center;flex-wrap:wrap;margin-top:1.8cqh}
+.btn{font:inherit;font-weight:800;font-size:3.2cqh;border:0;border-radius:999px;padding:.4em 1.4em;background:#d6337a;color:#fff;cursor:pointer;box-shadow:0 .6cqh 0 #8a1a4c}
+.btn.alt{background:#2f7d4a;box-shadow:0 .6cqh 0 #1d4a2e}
+.btn:active{transform:translateY(.4cqh)}
+#hud{position:absolute;top:0;left:0;right:0;display:flex;gap:3cqw;padding:1.2cqh 2cqw;font-weight:800;font-size:3.3cqh;text-shadow:0 .3cqh .8cqh #000;pointer-events:none;z-index:3}
+#hud .bonus{color:#ffd35c}
+#top{position:absolute;top:1.2cqh;right:1.2cqw;display:flex;gap:.8cqw;z-index:7}
+#top button{width:6cqh;height:6cqh;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:2.8cqh;cursor:pointer}
+#bar{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:2.2cqh;padding:.5cqh;background:rgba(0,0,0,.45);pointer-events:none;z-index:3}
+#touch{position:absolute;inset:0;pointer-events:none;z-index:4}
+#touch button{position:absolute;pointer-events:auto;width:13cqh;height:13cqh;border-radius:50%;border:.4cqh solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;font-size:5cqh;font-weight:800}
+#touch button.on{background:rgba(255,140,207,.45)}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+  <canvas id="cv" width="1280" height="720"></canvas>
+  <div id="hud" class="hidden"><span id="hScore">0</span><span id="hLives"></span><span id="hStage"></span><span class="bonus" id="hBonus"></span></div>
+  <div id="bar" class="hidden">← → idź · ↑ ↓ drabina · Spacja skok · lakier niszczy bombki (ale z nim nie wejdziesz po drabinie)</div>
+  <div id="touch" class="hidden">
+    <button data-k="left" style="left:2cqw;bottom:6cqh">◀</button>
+    <button data-k="right" style="left:17cqh;bottom:6cqh;margin-left:2cqw">▶</button>
+    <button data-k="up" style="right:17cqh;bottom:17cqh;margin-right:2cqw">▲</button>
+    <button data-k="down" style="right:17cqh;bottom:3cqh;margin-right:2cqw">▼</button>
+    <button data-k="jump" style="right:2cqw;bottom:10cqh">⤒</button>
+  </div>
+  <div id="top"><button id="bMute" title="Dźwięk">🔊</button><button id="bHome" title="Menu główne">🏠</button></div>
+  <div id="start" class="ov"><div class="card">
+    <h1>Ucieczka z lochu</h1>
+    <small>Inez kontra Królowa Świąt</small>
+    <p>Królowa Kaka zamknęła Inez w lochu pod pałacem „do Wigilii, za karę”. Inez wyłamała klatkę, ale wyjście jest na samej górze, a Królowa stoi tam z workiem bombek. Wspinaj się po drabinach, przeskakuj bombki i dobiegnij do drzwi.</p>
+    <div class="legend">
+      <div><i style="background-image:url(art/bauble.webp)"></i>przeskocz<br>+100</div>
+      <div><i style="background-image:url(art/it_spray.webp)"></i>lakier: 8 s<br>rozbija bombki</div>
+      <div><i style="background-image:url(art/scroll.webp)"></i>Lista zadań<br>(od etapu 2)</div>
+      <div><i style="background-image:url(art/it_bag.webp)"></i>torebka, szminka,<br>telefon: bonus</div>
+    </div>
+    <p style="font-size:2.3cqh">← → chodzenie · ↑ ↓ drabiny · Spacja skok · 3 etapy, 3 życia. Połamane drabiny tylko udają drabiny.</p>
+    <div class="btns"><button class="btn" id="bGo">Uciekamy! 👠</button><button class="btn alt" onclick="location.href='../?menu'">◀ Menu główne</button></div>
+    <p id="best0" style="font-size:2.2cqh;margin-bottom:0"></p>
+  </div></div>
+  <div id="end" class="ov hidden"><div class="card">
+    <h2 id="eT"></h2>
+    <p id="eTxt"></p><p id="eRes" style="font-weight:800;font-size:3.4cqh"></p>
+    <div class="btns"><button class="btn" id="bAgain">Jeszcze raz 👠</button><button class="btn alt" onclick="location.href='../?menu'">◀ Menu główne</button></div>
+  </div></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id), cv=$('cv'), c=cv.getContext('2d'), W=1280, H=720;
+const IMG={}; ['bg','kaka_idle','kaka_throw','inez_climb','inez_spray','bauble','scroll','door','cage','it_spray','it_phone','it_lip','it_bag'].forEach(n=>{ IMG[n]=new Image(); IMG[n].src='art/'+n+'.webp'; });
+const ANIM={qz_walk:{n:16,w:160,h:340,fps:6.86,ax:75,fy:338},qz_kiss:{n:16,w:170,h:340,fps:5.65,ax:38,fy:339},qz_dizzy:{n:16,w:309,h:246,fps:7.53,ax:141,fy:244},qz_huff:{n:16,w:161,h:342,fps:5.49,ax:82,fy:340}};
+for(const k in ANIM){ ANIM[k].img=new Image(); ANIM[k].img.src='../wioska/art/anim/'+k+'.webp'; }
+const ok=im=>im&&im.complete&&im.naturalWidth;
+function drawAnim(k,x,y,t,flip,sc,hold){ const a=ANIM[k]; if(!ok(a.img)) return; const f=hold!=null?hold:Math.floor(t*a.fps)%a.n;
+  c.save(); c.translate(x,y); if(flip) c.scale(-1,1); c.drawImage(a.img,f*a.w,0,a.w,a.h,-a.ax*sc,-a.fy*sc,a.w*sc,a.h*sc); c.restore(); }
+function drawImg(k,x,y,h,flip){ const im=IMG[k]; if(!ok(im)) return; const w=im.naturalWidth*h/im.naturalHeight; c.save(); c.translate(x,y); if(flip) c.scale(-1,1); c.drawImage(im,-w/2,-h,w,h); c.restore(); }
+// ---------- sound ----------
+let muted=false; try{ muted=localStorage.getItem('pn-mute')==='1'; }catch(e){}
+const music=new Audio('../audio/music_palace.mp3'); music.loop=true; music.volume=.3;
+const VA='../wioska/audio/';
+const VO={start:[VA+'ka_swap.mp3'],hit:[VA+'qb_hit1.mp3',VA+'qb_hit2.mp3'],gloat:[VA+'ka_inez_win1.mp3',VA+'ka_vac_win1.mp3'],sprayed:[VA+'ka_inez_hit.mp3']};
+let voice=null; function say(k){ if(muted) return; if(voice) voice.pause(); const l=VO[k]; voice=new Audio(l[Math.random()*l.length|0]); voice.volume=.95; music.volume=.12; voice.onended=()=>{ music.volume=.3; }; voice.play().catch(()=>{}); }
+const SF={}; ['jump','hurt','pick','win','defeat','splat','cp','punch'].forEach(k=>{ SF[k]=new Audio(VA+'sfx/'+k+'.mp3'); SF[k].preload='auto'; });
+function sfx(k,v){ if(muted) return; const a=SF[k].cloneNode(); a.volume=v||.6; a.play().catch(()=>{}); }
+let AC=null; function ac(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){} }
+function tone(f0,f1,d,v,type){ if(muted||!AC) return; const o=AC.createOscillator(), g=AC.createGain(), t=AC.currentTime; o.type=type||'sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(Math.max(30,f1),t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }
+function noise(d,v,hp){ if(muted||!AC) return; const n=AC.sampleRate*d|0, b=AC.createBuffer(1,n,AC.sampleRate), a=b.getChannelData(0); for(let i=0;i<n;i++) a[i]=(Math.random()*2-1)*(1-i/n); const s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(); s.buffer=b; f.type='highpass'; f.frequency.value=hp||900; g.gain.value=v; s.connect(f).connect(g).connect(AC.destination); s.start(); }
+const glass=()=>{ noise(.25,.35,3000); [2400,3100,2800].forEach((f,i)=>setTimeout(()=>tone(f,f*.97,.12,.07,'triangle'),i*40)); };
+const hiss=()=>noise(.18,.12,4000);
+function setMute(m){ muted=m; try{ localStorage.setItem('pn-mute',m?'1':'0'); }catch(e){} $('bMute').textContent=m?'🔇':'🔊'; if(m){ music.pause(); if(voice) voice.pause(); } else if(state==='play') music.play().catch(()=>{}); }
+$('bMute').onclick=()=>setMute(!muted);
+$('bHome').onclick=()=>{ location.href='../?menu'; };
+// ---------- level geometry: floor + 5 sloped beams, baubles roll downhill and drop off the open end ----------
+// each beam: x0..x1, y at left / right end (top surface). dir = which way is downhill (+1 right, -1 left)
+const G=[
+  {x0:0,   x1:1280,yl:680,yr:680,dir:-1},
+  {x0:40,  x1:1150,yl:572,yr:596,dir:1},
+  {x0:130, x1:1240,yl:500,yr:476,dir:-1},
+  {x0:40,  x1:1150,yl:380,yr:404,dir:1},
+  {x0:130, x1:1240,yl:308,yr:284,dir:-1},
+  {x0:40,  x1:1150,yl:188,yr:212,dir:1},
+];
+const sy=(g,x)=>{ const b=G[g]; return b.yl+(b.yr-b.yl)*(Math.max(b.x0,Math.min(b.x1,x))-b.x0)/(b.x1-b.x0); };
+// ladders: from beam `lo` up to beam `lo+1`; broken ones are decoration for Inez, but baubles still drop down them
+const LAD=[{x:880,lo:0},{x:420,lo:0,br:1},{x:290,lo:1},{x:740,lo:1,br:1},{x:1010,lo:2},{x:560,lo:2},{x:250,lo:3},{x:660,lo:3,br:1},{x:900,lo:4},{x:470,lo:4,br:1}];
+const KX=120, DOORX=1085;
+// per stage: bauble speed, throw interval, chance to take a ladder, max to-do scrolls, item spots
+const STAGES=[
+  {spd:150,every:2.7,lad:.25,scrolls:0,items:[['it_spray',330,2],['it_spray',820,4],['it_bag',1180,0],['it_lip',200,3],['it_phone',1100,2]]},
+  {spd:175,every:2.2,lad:.35,scrolls:2,items:[['it_spray',600,1],['it_spray',350,3],['it_lip',1180,2],['it_phone',180,4],['it_bag',950,3]]},
+  {spd:200,every:1.8,lad:.45,scrolls:3,items:[['it_spray',760,2],['it_spray',520,4],['it_phone',200,1],['it_bag',1180,4],['it_lip',1050,1]]},
+];
+const IPTS={it_bag:800,it_lip:300,it_phone:500};
+const KAKA_TXT=['Nikt nie wychodzi z lochu przed Wigilią!','Według listy: Inez siedzi do świąt!','Bombki mam jeszcze trzy kartony!','Wracaj do klatki, królewna!'];
+// ---------- state ----------
+const SC=.225; // Inez sprite scale
+let state='title', stageI=0, score=0, lives=3, bonus=5000, bonusT=0, best=0, T=0;
+let P, balls=[], scrolls=[], items=[], parts=[], floats=[], bubble=null, throwT=0, throwAnim=0, shattered=0, cut=null, shake=0;
+try{ best=+localStorage.getItem('loch-best')||0; }catch(e){}
+$('best0').textContent=best?`Twój rekord: ${best} pkt`:'';
+const keys={}; const K={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',Space:'jump',KeyZ:'jump',KeyX:'jump'};
+addEventListener('keydown',e=>{ const k=K[e.code]; if(k){ keys[k]=true; e.preventDefault(); } if(e.code==='KeyM') setMute(!muted); });
+addEventListener('keyup',e=>{ const k=K[e.code]; if(k) keys[k]=false; });
+document.querySelectorAll('#touch button').forEach(b=>{ const k=b.dataset.k;
+  const on=e=>{ e.preventDefault(); keys[k]=true; b.classList.add('on'); }, off=e=>{ e.preventDefault(); keys[k]=false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown',on); b.addEventListener('pointerup',off); b.addEventListener('pointercancel',off); b.addEventListener('pointerleave',off); });
+if(matchMedia('(pointer:coarse)').matches) $('touch').dataset.on='1';
+
+function newStage(){ const S=STAGES[stageI];
+  P={x:200,y:sy(0,200),g:0,vx:0,vy:0,air:false,lad:null,face:1,t:0,spray:0,dead:0,win:0,walkT:0,jumpY:0};
+  balls=[]; scrolls=[]; parts=[]; floats=[]; shattered=0; bonus=5000; bonusT=0; throwT=1.6; throwAnim=0;
+  items=S.items.map(([k,x,g])=>({k,x,g,y:sy(g,x)}));
+  cut={t:0,kind:'intro'}; bubble={who:'kaka',txt:stageI===0?'Inez! Gdzie się wybierasz?! Według listy siedzisz tu do Wigilii!':KAKA_TXT[stageI%KAKA_TXT.length],t:3.2};
+  if(stageI===0) say('start');
+  updHud();
+}
+function startGame(){ ac(); stageI=0; score=0; lives=3; state='play'; ['start','end'].forEach(i=>$(i).classList.add('hidden')); ['hud','bar'].forEach(i=>$(i).classList.remove('hidden')); if($('touch').dataset.on) $('touch').classList.remove('hidden');
+  newStage(); clearTimeout(window.barT); window.barT=setTimeout(()=>$('bar').classList.add('hidden'),12000); if(!muted){ music.currentTime=0; music.play().catch(()=>{}); } }
+$('bGo').onclick=startGame; $('bAgain').onclick=startGame;
+function updHud(){ $('hScore').textContent='Punkty: '+score; $('hLives').textContent='👠'.repeat(Math.max(0,lives)); $('hStage').textContent=`Etap ${stageI+1}/3`; $('hBonus').textContent='Bonus '+bonus; }
+function addScore(n,x,y){ score+=n; floats.push({x,y,txt:'+'+n,t:0}); updHud(); }
+function burst(x,y,col,n){ for(let i=0;i<(n||14);i++){ const a=Math.random()*6.28, s=80+Math.random()*260; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,t:0,life:.6+Math.random()*.5,col,r:2+Math.random()*4}); } }
+
+// ---------- Inez ----------
+const ladAt=(x,g,up)=>LAD.find(l=>!l.br&&Math.abs(l.x-x)<16&&(up?l.lo===g:l.lo===g-1));
+function hurt(){ if(P.dead||P.win) return; P.dead=.001; P.spray=0; sfx('hurt',.7); say('hit'); shake=.4; setTimeout(()=>{ if(state==='play'&&P.dead) say('gloat'); },1700); }
+function updInez(dt){ const S=STAGES[stageI];
+  if(P.dead){ P.dead+=dt; if(P.dead>3.2){ lives--; if(lives<=0) return gameOver(); newStageKeepScore(); } return; }
+  if(P.win){ P.win+=dt; return; }
+  P.t+=dt; if(P.spray>0){ P.spray-=dt; if(P.spray<=0) floats.push({x:P.x,y:P.y-100,txt:'lakier się skończył',t:0,small:1}); }
+  if(P.lad){ // climbing
+    const l=P.lad, yb=sy(l.lo,l.x), yt=sy(l.lo+1,l.x); let mv=0; if(keys.up) mv=-1; else if(keys.down) mv=1;
+    P.y+=mv*120*dt; if(mv) P.walkT+=dt;
+    if(P.y<=yt){ P.y=yt; P.g=l.lo+1; P.lad=null; } else if(P.y>=yb){ P.y=yb; P.g=l.lo; P.lad=null; }
+    return; }
+  if(!P.air){
+    if(keys.up&&!P.spray){ const l=ladAt(P.x,P.g,true); if(l){ P.lad=l; P.x=l.x; return; } }
+    if(keys.down&&!P.spray){ const l=ladAt(P.x,P.g,false); if(l){ P.lad=l; P.x=l.x; P.y+=2; return; } }
+    P.vx=(keys.right?1:0)-(keys.left?1:0); if(P.vx) P.face=P.vx; P.vx*=165;
+    if(keys.jump&&!P.jHeld){ P.air=true; P.vy=-390; P.jumpY=P.y; P.jHeld=true; sfx('jump',.45); P.jumped=new Set(); }
+  } else P.vy+=1250*dt;
+  if(!keys.jump) P.jHeld=false;
+  const b=G[P.g]; P.x=Math.max(b.x0+18,Math.min(b.x1-18,P.x+P.vx*dt));
+  if(P.vx&&!P.air) P.walkT+=dt;
+  if(P.air){ P.y+=P.vy*dt; const gy=sy(P.g,P.x); if(P.vy>0&&P.y>=gy){ P.y=gy; P.air=false; P.vy=0; } }
+  else P.y=sy(P.g,P.x);
+  // pickups
+  items=items.filter(it=>{ if(it.g===P.g&&Math.abs(it.x-P.x)<34&&Math.abs(it.y-P.y)<60){ if(it.k==='it_spray'){ P.spray=8; sfx('pick',.6); hiss(); floats.push({x:it.x,y:it.y-70,txt:'Lakier! 8 s',t:0}); } else { sfx('cp',.6); addScore(IPTS[it.k],it.x,it.y-60); } return false; } return true; });
+  // reached the door?
+  if(P.g===5&&P.x>DOORX-40){ P.win=.001; P.x=Math.min(P.x,DOORX); stageClear(); }
+}
+function newStageKeepScore(){ const s=score, l=lives; newStage(); score=s; lives=l; bubble={who:'kaka',txt:'Jeszcze raz? Proszę bardzo!',t:2.2}; updHud(); }
+function stageClear(){ sfx('win',.7); addScore(bonus,P.x,P.y-120); cut={t:0,kind:'clear'};
+  bubble={who:'inez',txt:stageI<2?'Psik! Pa, pa, Wasza Wysokość!':'Psik! Wesołych Świąt, Królowo!',t:2.6};
+  setTimeout(()=>{ if(state==='play'){ say('sprayed'); bubble={who:'kaka',txt:'Au! Moja fryzura!',t:2}; } },900);
+  setTimeout(()=>{ if(state!=='play') return; if(stageI<2){ stageI++; newStage(); } else finish(); },4200); }
+function finish(){ state='end'; music.pause(); if(score>best){ best=score; try{ localStorage.setItem('loch-best',best); }catch(e){} }
+  $('eT').textContent='Inez uciekła… na razie!'; $('eTxt').textContent='Trzy piętra lochu, trzy kartony bombek i jedna zniszczona królewska fryzura. Królowa Kaka już pisze nową listę.';
+  $('eRes').textContent=`Wynik: ${score} pkt`+(score>=best?' — nowy rekord!':` (rekord: ${best})`); $('end').classList.remove('hidden'); ['hud','bar','touch'].forEach(i=>$(i).classList.add('hidden')); }
+function gameOver(){ state='end'; music.pause(); sfx('defeat',.6); if(score>best){ best=score; try{ localStorage.setItem('loch-best',best); }catch(e){} }
+  $('eT').textContent='Z powrotem do klatki!'; $('eTxt').textContent='Królowa Kaka odhacza Inez na liście: „zamknięta do Wigilii”. Ale klatka znowu jakoś się wygięła…';
+  $('eRes').textContent=`Wynik: ${score} pkt · etap ${stageI+1}/3`+(score>=best&&score>0?' — nowy rekord!':''); $('end').classList.remove('hidden'); ['hud','bar','touch'].forEach(i=>$(i).classList.add('hidden')); }
+
+// ---------- baubles ----------
+const BR=19;
+function throwBall(){ const S=STAGES[stageI]; balls.push({x:KX+60,y:sy(5,KX+60)-BR,g:5,st:'roll',dir:1,v:S.spd*(.9+Math.random()*.2),rot:0,lastL:null,id:Math.random()}); sfx('punch',.35); }
+function updBalls(dt){ const S=STAGES[stageI];
+  for(const b of balls){
+    if(b.st==='roll'){ const g=G[b.g]; b.dir=g.dir; b.x+=b.dir*b.v*dt; b.rot+=b.dir*b.v*dt/BR;
+      if(b.x<g.x0-6||b.x>g.x1+6){ if(b.g===0){ b.dead=1; shatter(b); continue; } b.st='fall'; b.vy=40; b.vx=b.dir*70; continue; }
+      b.y=sy(b.g,b.x)-BR;
+      if(b.g>0){ const l=LAD.find(l=>l.lo===b.g-1&&Math.abs(l.x-b.x)<5); if(l&&b.lastL!==l){ b.lastL=l; const below=P.g<b.g?1.6:.7; if(Math.random()<S.lad*below){ b.st='lad'; b.x=l.x; b.lad=l; } } }
+    } else if(b.st==='fall'){ b.vy+=1100*dt; b.y+=b.vy*dt; b.x+=b.vx*dt; const tg=b.g-1; if(b.y+BR>=sy(tg,b.x)){ b.g=tg; b.st='roll'; b.y=sy(tg,b.x)-BR; b.lastL=null; tone(120,70,.12,.25,'sine'); } }
+    else if(b.st==='lad'){ b.y+=150*dt; const tg=b.lad.lo; if(b.y+BR>=sy(tg,b.x)){ b.g=tg; b.st='roll'; b.lastL=null; } }
+    // vs Inez
+    if(!P.dead&&!P.win){ const ix=P.x, iy=P.y-38;
+      if(P.spray>0){ const ahead=(b.x-P.x)*P.face; if(Math.abs(b.y-iy)<60&&ahead>-30&&ahead<95){ b.dead=1; shatter(b); addScore(300,b.x,b.y-30); continue; } }
+      const dx=b.x-ix, dy=b.y-iy; if(dx*dx+dy*dy<(BR+17)**2) hurt();
+      else if(P.air&&P.g===b.g&&Math.abs(b.x-P.x)<22&&b.y>P.y&&!P.jumped.has(b.id)){ P.jumped.add(b.id); addScore(100,P.x,P.y-90); tone(700,1100,.1,.12); }
+    }
+  }
+  balls=balls.filter(b=>!b.dead);
+}
+function shatter(b){ glass(); burst(b.x,b.y,'#e3263b',16); burst(b.x,b.y,'#ffd35c',6);
+  if(b.g===0&&b.x<100){ shattered++; const S=STAGES[stageI]; if(S.scrolls&&scrolls.length<S.scrolls&&(shattered===1||shattered%3===0)) scrolls.push({x:90,y:sy(0,90),g:0,dir:1,lad:null,t:0,turn:2,spawn:0}); } }
+// ---------- to-do list scrolls: wander the beams, climb ladders, chase Inez a little ----------
+function updScrolls(dt){ for(const s of scrolls){ s.t+=dt; s.spawn+=dt; if(s.spawn<.8) continue; const sp=60+stageI*12;
+    if(s.lad){ s.y+=s.ldir*70*dt; const yb=sy(s.lad.lo,s.x), yt=sy(s.lad.lo+1,s.x); if(s.y<=yt){ s.y=yt; s.g=s.lad.lo+1; s.lad=null; s.cool=1.2; } else if(s.y>=yb){ s.y=yb; s.g=s.lad.lo; s.lad=null; s.cool=1.2; } }
+    else { s.turn-=dt; s.cool=(s.cool||0)-dt; if(s.turn<=0){ s.turn=1.5+Math.random()*2.5; s.dir=(P.g===s.g&&Math.random()<.7)?Math.sign(P.x-s.x)||1:(Math.random()<.5?-1:1); }
+      const g=G[s.g]; s.x+=s.dir*sp*dt; if(s.x<g.x0+20){ s.x=g.x0+20; s.dir=1; } if(s.x>g.x1-20){ s.x=g.x1-20; s.dir=-1; } s.y=sy(s.g,s.x);
+      if(s.cool<=0){ const want=P.g>s.g?1:P.g<s.g?-1:(Math.random()<.5?1:-1); const l=LAD.find(l=>Math.abs(l.x-s.x)<4&&(want>0?l.lo===s.g:l.lo===s.g-1));
+        if(l&&Math.random()<.6){ s.lad=l; s.x=l.x; s.ldir=want>0?-1:1; } else if(l) s.cool=.6; } }
+    if(!P.dead&&!P.win){ if(P.spray>0){ const ahead=(s.x-P.x)*P.face; if(Math.abs(s.y-P.y)<50&&ahead>-30&&ahead<95){ s.dead=1; burst(s.x,s.y-30,'#f4e6c0',18); hiss(); addScore(500,s.x,s.y-60); continue; } }
+      if(Math.abs(s.x-P.x)<30&&Math.abs((s.y-30)-(P.y-38))<40) hurt(); } }
+  scrolls=scrolls.filter(s=>!s.dead); }
+
+// ---------- loop ----------
+let last=performance.now();
+function frame(now){ const dt=Math.min(.033,(now-last)/1000); last=now; T+=dt;
+  if(state==='play') update(dt); draw(); requestAnimationFrame(frame); }
+function update(dt){ const S=STAGES[stageI];
+  if(cut){ cut.t+=dt; if(cut.kind==='intro'&&cut.t>1.4) cut=null; }
+  if(bubble){ bubble.t-=dt; if(bubble.t<=0) bubble=null; }
+  if(!cut||cut.kind!=='intro'){
+    if(!P.dead&&!P.win){ throwT-=dt; if(throwT<=0){ throwAnim=.55; throwT=S.every*(.75+Math.random()*.5); } if(throwAnim>0){ throwAnim-=dt; if(throwAnim<=0) throwBall(); }
+      bonusT+=dt; if(bonusT>=2){ bonusT-=2; bonus=Math.max(0,bonus-100); updHud(); if(bonus===0) hurt(); } }
+    updInez(dt); updBalls(dt); updScrolls(dt); }
+  parts.forEach(p=>{ p.t+=dt; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=700*dt; }); parts=parts.filter(p=>p.t<p.life);
+  floats.forEach(f=>f.t+=dt); floats=floats.filter(f=>f.t<1.2); if(shake>0) shake-=dt;
+}
+function drawBeam(g){ const b=G[g]; c.save();
+  c.beginPath(); c.moveTo(b.x0,b.yl); c.lineTo(b.x1,b.yr); c.lineTo(b.x1,b.yr+18); c.lineTo(b.x0,b.yl+18); c.closePath();
+  const gr=c.createLinearGradient(0,b.yl,0,b.yl+18); gr.addColorStop(0,'#8a5a36'); gr.addColorStop(1,'#4b2c18'); c.fillStyle=gr; c.fill();
+  c.strokeStyle='#2a170c'; c.lineWidth=2; c.stroke();
+  c.strokeStyle='rgba(235,245,255,.9)'; c.lineWidth=4; c.beginPath(); c.moveTo(b.x0,b.yl+1); c.lineTo(b.x1,b.yr+1); c.stroke();
+  for(let x=b.x0+30;x<b.x1;x+=80){ const y=sy(g,x); c.fillStyle='#262a33'; c.fillRect(x-7,y+3,14,13); c.fillStyle='#9aa3b5'; c.beginPath(); c.arc(x,y+9,2.4,0,6.3); c.fill(); }
+  for(let x=b.x0+12;x<b.x1;x+=37){ const y=sy(g,x)+18; const h=4+((x*7)%11); c.fillStyle='rgba(220,240,255,.75)'; c.beginPath(); c.moveTo(x-3,y); c.lineTo(x+3,y); c.lineTo(x,y+h); c.fill(); }
+  c.restore(); }
+function drawLadder(l){ const yb=sy(l.lo,l.x), yt=sy(l.lo+1,l.x)+16; c.save(); c.strokeStyle=l.br?'#6b4a33':'#c8955c'; c.lineWidth=5; c.lineCap='round';
+  if(!l.br){ c.beginPath(); c.moveTo(l.x-14,yt); c.lineTo(l.x-14,yb); c.moveTo(l.x+14,yt); c.lineTo(l.x+14,yb); c.stroke(); c.lineWidth=4; for(let y=yt+10;y<yb-4;y+=15){ c.beginPath(); c.moveTo(l.x-14,y); c.lineTo(l.x+14,y); c.stroke(); } }
+  else { const m=(yt+yb)/2; c.beginPath(); c.moveTo(l.x-14,yt); c.lineTo(l.x-14,m-18); c.moveTo(l.x+14,yt); c.lineTo(l.x+12,m-8); c.moveTo(l.x-13,m+10); c.lineTo(l.x-14,yb); c.moveTo(l.x+14,m+16); c.lineTo(l.x+14,yb); c.stroke(); c.lineWidth=4;
+    for(const y of [yt+10,yt+25,yb-12,yb-27]){ c.beginPath(); c.moveTo(l.x-14,y); c.lineTo(l.x+14,y); c.stroke(); }
+    c.beginPath(); c.moveTo(l.x-6,m-2); c.lineTo(l.x+16,m+6); c.stroke(); }
+  c.restore(); }
+function drawInez(){ if(!P) return; const sc=SC;
+  if(P.dead){ const blink=P.dead<.6&&Math.floor(P.dead*16)%2; if(!blink) drawAnim('qz_dizzy',P.x,P.y,P.dead,P.face<0,sc*1.04); return; }
+  if(P.win){ drawAnim('qz_kiss',P.x,P.y,P.win,true,sc,Math.min(15,Math.floor(P.win*5.65))); return; }
+  if(P.lad){ const f=Math.floor(P.walkT*7)%2; drawImg('inez_climb',P.x,P.y+4,78,f===1); return; }
+  if(P.spray>0){ const blink=P.spray<2&&Math.floor(P.spray*8)%2; c.globalAlpha=blink?.55:1; drawImg('inez_spray',P.x+P.face*18,P.y+2,80,P.face<0); c.globalAlpha=1;
+    if(Math.floor(T*10)%2){ for(let i=0;i<5;i++){ c.fillStyle=`rgba(255,150,210,${.35-i*.05})`; c.beginPath(); c.arc(P.x+P.face*(62+i*9),P.y-58+Math.sin(T*20+i)*4,6+i*3,0,6.3); c.fill(); } } return; }
+  if(P.air){ drawAnim('qz_walk',P.x,P.y,0,P.face<0,sc,5); return; }
+  if(P.vx) drawAnim('qz_walk',P.x,P.y,P.walkT*1.6,P.face<0,sc); else drawAnim('qz_huff',P.x,P.y,P.t,P.face<0,sc); }
+function draw(){ c.save(); if(shake>0) c.translate((Math.random()-.5)*10*shake,(Math.random()-.5)*10*shake);
+  if(ok(IMG.bg)) c.drawImage(IMG.bg,0,0,W,H); else { c.fillStyle='#1b1d2c'; c.fillRect(0,0,W,H); }
+  c.fillStyle='rgba(10,8,30,.28)'; c.fillRect(0,0,W,H);
+  // torch flicker glow
+  for(const [x,y] of [[300,330],[700,330],[1220,300]]){ const r=110+Math.sin(T*9+x)*8; const g=c.createRadialGradient(x,y,4,x,y,r); g.addColorStop(0,'rgba(255,180,90,.22)'); g.addColorStop(1,'rgba(255,180,90,0)'); c.fillStyle=g; c.fillRect(x-r,y-r,r*2,r*2); }
+  drawImg('cage',62,sy(0,62)+4,118);
+  LAD.forEach(drawLadder); for(let g=0;g<G.length;g++) drawBeam(g);
+  drawImg('door',DOORX+40,sy(5,DOORX+40)+4,100);
+  // pile of baubles next to the Queen
+  for(const [dx,dy] of [[-58,0],[-36,0],[-47,-17]]){ if(ok(IMG.bauble)) c.drawImage(IMG.bauble,KX+dx-15,sy(5,KX+dx)-30+dy,30,30); }
+  if(P){ const kh=128, throwing=throwAnim>0||(cut&&cut.kind==='clear'&&cut.t<.9); const hurtK=cut&&cut.kind==='clear'&&cut.t>.9;
+    c.save(); if(hurtK){ c.translate(KX,sy(5,KX)); c.rotate(Math.sin(T*30)*.05); c.translate(-KX,-sy(5,KX)); }
+    drawImg(throwing?'kaka_throw':'kaka_idle',KX,sy(5,KX)+3,kh); c.restore();
+    if(cut&&cut.kind==='clear'&&cut.t>.25&&cut.t<.9&&ok(IMG.it_spray)){ const k=(cut.t-.25)/.65, x0=P.x, y0=P.y-70, x1=KX+10, y1=sy(5,KX)-90; c.save(); c.translate(x0+(x1-x0)*k,y0+(y1-y0)*k-Math.sin(k*Math.PI)*120); c.rotate(k*12); c.drawImage(IMG.it_spray,-14,-20,28,40); c.restore(); }
+    if(hurtK){ for(let i=0;i<6;i++){ c.fillStyle=`rgba(255,150,210,${.5-i*.06})`; c.beginPath(); c.arc(KX+Math.sin(T*3+i)*30,sy(5,KX)-110+Math.cos(T*4+i*2)*18,10+i*3,0,6.3); c.fill(); } } }
+  items.forEach(it=>{ const b=Math.sin(T*3+it.x)*4; if(ok(IMG[it.k])){ const im=IMG[it.k], h=it.k==='it_spray'?44:36, w=im.naturalWidth*h/im.naturalHeight; c.drawImage(im,it.x-w/2,it.y-h-6+b,w,h); } });
+  scrolls.forEach(s=>{ c.save(); c.globalAlpha=Math.min(1,s.spawn/.8); const bob=Math.abs(Math.sin(s.t*8))*4; drawImg('scroll',s.x,s.y+2-bob,62,s.dir<0); c.restore(); });
+  balls.forEach(b=>{ if(!ok(IMG.bauble)) return; c.save(); c.translate(b.x,b.y); c.rotate(b.rot); c.drawImage(IMG.bauble,-BR-2,-BR-2,BR*2+4,BR*2+4); c.restore(); });
+  drawInez();
+  parts.forEach(p=>{ c.globalAlpha=1-p.t/p.life; c.fillStyle=p.col; c.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r); }); c.globalAlpha=1;
+  c.font='800 26px "Baloo 2",sans-serif'; c.textAlign='center';
+  floats.forEach(f=>{ c.globalAlpha=1-f.t/1.2; c.font=f.small?'800 20px "Baloo 2"':'800 28px "Baloo 2"'; c.lineWidth=5; c.strokeStyle='#3a0a24'; c.strokeText(f.txt,f.x,f.y-f.t*50); c.fillStyle='#ffd35c'; c.fillText(f.txt,f.x,f.y-f.t*50); }); c.globalAlpha=1;
+  if(bubble&&P) drawBubble();
+  if(cut&&cut.kind==='intro'&&cut.t<1.4){ c.globalAlpha=Math.min(1,(1.4-cut.t)*2); c.font='400 72px Lobster'; c.lineWidth=8; c.strokeStyle='#3a0a24'; c.strokeText(`Etap ${stageI+1}`,W/2,H/2-20); c.fillStyle='#ff8ccf'; c.fillText(`Etap ${stageI+1}`,W/2,H/2-20); c.globalAlpha=1; }
+  c.restore(); }
+function drawBubble(){ const b=bubble; const kaka=b.who==='kaka'; const x=kaka?KX+70:Math.min(W-200,P.x), y=kaka?sy(5,KX)-62:P.y-100;
+  c.font='800 22px "Baloo 2",sans-serif'; const words=b.txt.split(' '); const lines=[]; let ln=''; for(const w of words){ if(c.measureText(ln+' '+w).width>320&&ln){ lines.push(ln); ln=w; } else ln=ln?ln+' '+w:w; } lines.push(ln);
+  const bw=Math.max(...lines.map(l=>c.measureText(l).width))+30, bh=lines.length*26+18; let bx=kaka?x:x-bw/2; bx=Math.max(8,Math.min(W-bw-8,bx)); const by=Math.max(8,y-bh);
+  c.globalAlpha=Math.min(1,b.t*3); c.fillStyle=kaka?'#fff2e0':'#ffe3f2'; c.strokeStyle=kaka?'#b3122d':'#d6337a'; c.lineWidth=3;
+  c.beginPath(); c.roundRect(bx,by,bw,bh,14); c.fill(); c.stroke();
+  c.fillStyle='#4a1838'; c.textAlign='left'; lines.forEach((l,i)=>c.fillText(l,bx+15,by+30+i*26)); c.textAlign='center'; c.globalAlpha=1; }
+setMute(muted);
+requestAnimationFrame(frame);
+// test hook
+window.__loch={get P(){return P;},get balls(){return balls;},get scrolls(){return scrolls;},get state(){return state;},get stage(){return stageI;},get score(){return score;},get lives(){return lives;},keys,startGame,setStage:i=>{stageI=i;newStage();},G,LAD,sy,stageClear};
+</script>
+</body>
+</html>

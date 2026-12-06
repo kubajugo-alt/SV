@@ -15,7 +15,7 @@ Part 3 of the Christmas trilogy. All three parts are played as one game on https
   - Part 1 lists its 10 levels; locked ones are greyed with 🔒. Its progress is read from `kds-level`, and a level opens as `ucieczka/?level=N`.
   - Part 2 is a single link to the living room.
   - Part 3 lists "Poziom 1 (od początku)" plus the chapters already unlocked (tent, forest, cottage … throne room).
-  - A fourth section, "🎮 Minigry", links to *Whack-a-Inez* (`whack/`) and *Inez na łowach* (`arcade/`). When `arcade/` is opened on its own, not in the factory overlay, it gets a "◀ Menu główne" button.
+  - A fourth section, "🎮 Minigry", links to *Ucieczka z lochu* (`loch/`), *Whack-a-Inez* (`whack/`) and *Inez na łowach* (`arcade/`). When `arcade/` is opened on its own, not in the factory overlay, it gets a "◀ Menu główne" button.
   - The section of the part the player is in opens first. Esc or a click outside closes it.
 - A player who has not finished parts 1–2 gets "Graj od początku — część 1" on a bare link, or "Graj dalej — część 2" after part 1. Progress is kept in `localStorage` `tri-at` (1, 2 or 3). Anyone who already has progress in this game counts as 3.
 - Links with a query string (`?kara`, `?level=…`, `?menu`) always open this game.
@@ -149,6 +149,32 @@ The title screen gets "Różowy Pałac", "Wieża luster" and "Sala tronowa" butt
 
 Single static `index.html`, no build. Best score per level is kept in `localStorage`.
 
+
+## Ucieczka z lochu (`loch/`)
+
+A separate climbing platform level in the classic "climb the beams, jump the rolling barrels" genre. You play Inez, who escapes the dungeon under the palace. Queen Kaka, the Christmas Queen, stands at the top and throws giant baubles. It opens from "🎮 Minigry" in the title-screen menu.
+
+- **Layout:** a floor and five sloped beams, drawn in code. Ladders join the beams, and the broken ones cannot be climbed.
+- **Baubles:** they roll downhill and drop off the open end of each beam. Sometimes they roll down a ladder, which happens more often when Inez is below them. On the floor they roll to the broken cage and shatter.
+- **Goal:** reach the door at the top right. Inez then throws her hairspray at the Queen ("Au! Moja fryzura!") and the next stage starts.
+- **Stages:** three, each faster and with ladder-diving baubles more often.
+- **To-do scrolls (from stage 2):** baubles that shatter by the cage spawn enchanted to-do scrolls, at most 2 in stage 2 and 3 in stage 3. The scrolls wander the beams and climb ladders towards Inez's floor.
+- **Points:**
+  - Jumping over a bauble: +100.
+  - Hairspray pickup: 8 seconds. It breaks baubles (+300) and scrolls (+500) in front of Inez, but she cannot climb while holding it.
+  - Handbag +800, phone +500, lipstick +300.
+  - Time bonus: starts at 5000 and drops by 100 every 2 s. When it reaches 0, Inez loses a life.
+- **Lives and saving:** 3 lives. The best score is kept in `localStorage` `loch-best`.
+- **Controls:**
+  - Keyboard: arrows/WASD, and Space/Z to jump.
+  - On touch screens: on-screen buttons.
+- **Art:** Gemini, cut out from magenta. It covers Kaka as the Queen (idle and throwing), Inez climbing and spraying, the bauble, the scroll, the door, the cage, four pickups and the dungeon background. Walking, idle, dizzy and kiss frames reuse Inez's `wioska/art/anim/qz_*` animations.
+- **Sound:**
+  - Music: the palace track.
+  - Sound effects: `wioska/audio/sfx` and WebAudio (glass, hairspray).
+  - Voices reuse existing lines: Kaka's „Dobra, teraz ja. Według listy!”, „I nie ma prezentu w tym roku!”, „Posprzątane. Następny!”, „Au! Moja fryzura!”, and Inez's „Mój makijaż!…”.
+  - All other dialogue is speech bubbles.
+- **Test hook:** `window.__loch`.
 
 ## Whack-a-Inez (`whack/`)
 
