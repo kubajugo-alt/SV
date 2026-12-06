@@ -15,7 +15,7 @@ Part 3 of the Christmas trilogy. All three parts are played as one game on https
   - Part 1 lists its 10 levels; locked ones are greyed with 🔒. Its progress is read from `kds-level`, and a level opens as `ucieczka/?level=N`.
   - Part 2 is a single link to the living room.
   - Part 3 lists "Poziom 1 (od początku)" plus the chapters already unlocked (tent, forest, cottage … throne room).
-  - A fourth section, "🎮 Minigry", links to *Ucieczka z lochu* (`loch/`), *Whack-a-Inez* (`whack/`) and *Inez na łowach* (`arcade/`). When `arcade/` is opened on its own, not in the factory overlay, it gets a "◀ Menu główne" button.
+  - A fourth section, "🎮 Minigry", links to *Wielki Wyścig Mikołaja* (`wyscig/`), *Ucieczka z lochu* (`loch/`), *Whack-a-Inez* (`whack/`) and *Inez na łowach* (`arcade/`). When `arcade/` is opened on its own, not in the factory overlay, it gets a "◀ Menu główne" button.
   - The section of the part the player is in opens first. Esc or a click outside closes it.
 - A player who has not finished parts 1–2 gets "Graj od początku — część 1" on a bare link, or "Graj dalej — część 2" after part 1. Progress is kept in `localStorage` `tri-at` (1, 2 or 3). Anyone who already has progress in this game counts as 3.
 - Links with a query string (`?kara`, `?level=…`, `?menu`) always open this game.
@@ -149,6 +149,64 @@ The title screen gets "Różowy Pałac", "Wieża luster" and "Sala tronowa" butt
 
 Single static `index.html`, no build. Best score per level is kept in `localStorage`.
 
+
+## Wielki Wyścig Mikołaja (`wyscig/`)
+
+A pseudo-3D kart race (segment road, like classic arcade racers). Four-year-old Mikołaj drives his red kart against five winter rescue pups over 3 laps, and finishing places count (results table, best place saved in `wys-best`).
+
+- **The pups are original characters**, not the licensed PAW Patrol ones:
+
+  | Pup | Vehicle |
+  |---|---|
+  | Burek | Blue snowmobile |
+  | Śnieżka | Pink car on skis |
+  | Kluska | Dachshund on a wooden sled |
+  | Pączek | Snowplough truck |
+  | Bigos | Tracked snow tractor |
+
+- **Sprites:** every vehicle, Mikołaj's too, has a straight-from-behind sprite (`*_s`) and a slightly turned one (`*_t`, mirrored for the other direction).
+- **Controls:**
+  - ← → steer; gas is automatic.
+  - ↓ brakes.
+  - Space / X / ↑ (or the ❄️ button on touch screens) throws a snowball forward. A pup it hits spins out.
+- **Pup tactics:** pups ahead of Mikołaj toss presents behind them. Driving onto one sends Mikołaj into a spin.
+- **Track hazards:** turbo pads (yellow) and snowdrifts.
+- **Kid-friendly balance:** pups ease off when they get too far ahead.
+- **Zones** (name shown at the top of the screen):
+
+  | Zone | Scenery |
+  |---|---|
+  | Start | Crowds and grandstands |
+  | Las choinkowy | Trees, stumps, lodges, forest animals, a flying raven |
+  | Wioska elfów | Houses, lamps, the sauna, an elf plane |
+  | Różowe ogrody Inez | Pink trees, hearts, flamingos, ice sculptures, Inez |
+  | Zamarznięte jezioro | Icy road, penguins, igloo, a flying sleigh |
+  | Górski zjazd | Mountain descent |
+  | Meta | Finish |
+
+  The scenery reuses art from every game:
+  - All houses and lodges and all the decorations.
+  - The bobsled fans.
+  - Jugo, Maryańska, Gayzilla, Kaka, Kaczor, Inez and the elves.
+
+  Mikołaj and Santa are left out of the crowd because Mikołaj is driving.
+- **Scale:** objects use real-world heights (table `HT`: a stump is knee-high, a beaver smaller than the kart, people about two karts tall, houses tower over everything).
+- **Variety:** objects are dealt from shuffled "decks" so the same object or character never stands next to itself.
+- **Facing:** spectators that look sideways are mirrored so they always face the track.
+- **Voices:** generated with Higgsfield TTS (ElevenLabs presets).
+
+  | Character | Voice |
+  |---|---|
+  | Mikołaj | Mabel |
+  | Burek | Benji |
+  | Pączek | Callum |
+  | Śnieżka | Pixie |
+  | Kluska | Ian |
+  | Bigos | Bram |
+
+  Lines cover the start, overtakes, laps, crashes, snowballs, presents and the finish (`wyscig/audio/`).
+- **Music and sfx:** reused from the bobsled level and the village.
+- **Test hook:** `window.__race`.
 
 ## Ucieczka z lochu (`loch/`)
 
