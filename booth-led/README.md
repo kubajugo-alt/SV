@@ -1,0 +1,34 @@
+# Booth LED content mock-ups
+
+This folder takes the booth render (`booth-base.jpg`) and puts content on the four LED surfaces, as a still or an animated MP4.
+
+`screen-map.png` shows the four zones:
+
+| Zone | Colour on map | Size in the render (px) | Aspect in the render | Test canvas used |
+|---|---|---|---|---|
+| `left`: left white panel | red | 333 × 198 | ≈ 1.68 : 1 | 1344 × 800 |
+| `right`: right white panel | blue | 400 × 214 | ≈ 1.87 : 1 | 1500 × 800 |
+| `trustmark`: the S mark on the green wall | magenta | 103 × 160 | ≈ 0.64 : 1 | 640 × 1000 |
+| `fascia`: underside of the flying fascia | yellow | 1815 wide strip | ≈ 40 : 1 | 3840 × 96 |
+
+These ratios are measured from the render. Swap in the LED supplier's real pixel maps once you have them. Content is cover-fitted: it is scaled to fill the zone and the overflow is centre-cropped, so any size works.
+
+- **Fascia:** content is one long strip running left leg → front span → right leg. Text set in a horizontal strip will read along the whole fascia.
+- **Trustmark:** content shows only through the S shape. The plants in front of it stay in front.
+
+## Use
+
+```bash
+pip install opencv-python-headless numpy   # ffmpeg must be on PATH
+python3 booth_mockup.py --left L.mp4 --right R.mp4 --trustmark T.mp4 --fascia F.mp4 -o mockup.mp4 --seconds 10
+python3 booth_mockup.py --left L.png --right R.png --trustmark T.png --fascia F.png -o mockup.png
+```
+
+- Any zone can be left out, and images and videos can be mixed.
+- Videos loop.
+- `--glow 0` turns off the light-spill effect. The default is 0.35.
+
+## Other scripts
+
+- `make_test_content.py` writes the labelled test loops into `test-content/`. Those loops produced `test-mockup.*`.
+- `detect_masks.py` rebuilds `masks/` and `screen-map.png` from `booth-base.jpg`. Re-run it if the render changes. Its thresholds assume the screens are rendered as off-white.

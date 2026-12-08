@@ -1,0 +1,7 @@
+# Client render and anything derived from it: kept out of this public repo
+# until the owner confirms it can be published.
+booth-base.jpg
+screen-map.png
+masks/
+test-mockup.*
+test-content/
