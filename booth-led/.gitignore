@@ -5,3 +5,5 @@ screen-map.png
 masks/
 test-mockup.*
 test-content/
+theme/
+*-mockup.*

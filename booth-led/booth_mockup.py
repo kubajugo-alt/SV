@@ -116,6 +116,15 @@ def main():
     ap.add_argument("--seconds", type=float, default=8)
     ap.add_argument("--fps", type=int, default=25)
     ap.add_argument("--glow", type=float, default=0.35)
+    ap.add_argument("--backdrop", help="one image/video spread across all screens as seen "
+                    "from the front, so the artwork runs continuously between them; "
+                    "a zone given its own --left/--right/... still overrides it")
+    ap.add_argument("--backdrop-zoom", type=float, default=1.15,
+                    help="backdrop width relative to the span of all screens (>1 leaves room to drift)")
+    ap.add_argument("--backdrop-y", type=float, default=0.5,
+                    help="vertical anchor of the band taken from the backdrop, 0 = top, 1 = bottom")
+    ap.add_argument("--drift", type=float, default=1.0,
+                    help="horizontal drift, as a share of the spare width; one slow back-and-forth per --seconds")
     ap.add_argument("--base", default=os.path.join(HERE, "booth-base.jpg"))
     args = ap.parse_args()
 
@@ -123,9 +132,33 @@ def main():
     zones = {z: load_mask(z) for z in ZONES}
     cfg = json.load(open(os.path.join(HERE, "zones.json")))
     srcs = {z: Source(getattr(args, z)) for z in ZONES if getattr(args, z)}
+    back = Source(args.backdrop) if args.backdrop else None
+    boxes = [zones[z][1] for z in ZONES]
+    U = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    Uw, Uh = U[2] - U[0], U[3] - U[1]
+
+    def backdrop_band(t):
+        f = back.frame(t)
+        fh, fw = f.shape[:2]
+        sc = max(Uw * args.backdrop_zoom / fw, Uh * args.backdrop_zoom / fh)
+        Sw, Sh = fw * sc, fh * sc
+        phase = np.sin(2 * np.pi * t / max(args.seconds, 1e-6))
+        ox = (Sw - Uw) / 2 * (1 + args.drift * phase)
+        oy = (Sh - Uh) * args.backdrop_y + (Sh - Uh) * 0.03 * np.sin(2 * np.pi * t / max(args.seconds, 1e-6) * 2)
+        oy = float(np.clip(oy, 0, Sh - Uh))
+        M = np.float32([[sc, 0, -ox], [0, sc, -oy]])
+        return cv2.warpAffine(f, M, (Uw, Uh), flags=cv2.INTER_AREA if sc < 1 else cv2.INTER_LINEAR,
+                              borderMode=cv2.BORDER_REFLECT)
 
     def render(t):
         layers = []
+        if back is not None:
+            band = backdrop_band(t)
+            for z in ZONES:
+                if z in srcs:
+                    continue
+                alpha, (x0, y0, x1, y1), m = zones[z]
+                layers.append((alpha, (x0, y0, x1, y1), band[y0 - U[1]:y1 - U[1], x0 - U[0]:x1 - U[0]]))
         for z, src in srcs.items():
             alpha, bbox, m = zones[z]
             f = src.frame(t)

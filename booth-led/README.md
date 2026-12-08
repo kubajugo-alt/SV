@@ -25,6 +25,7 @@ python3 booth_mockup.py --left L.mp4 --right R.mp4 --trustmark T.mp4 --fascia F.
 python3 booth_mockup.py --left L.png --right R.png --trustmark T.png --fascia F.png -o mockup.png
 ```
 
+- `--backdrop art.png` (or `.mp4`) spreads one artwork across all four screens as seen from the front, so it runs continuously from screen to screen. `--backdrop-y` picks which horizontal band of the artwork is used (0 = top, 1 = bottom). `--drift` sets a slow back-and-forth pan, one cycle per `--seconds`. A zone given its own file overrides the backdrop.
 - Any zone can be left out, and images and videos can be mixed.
 - Videos loop.
 - `--glow 0` turns off the light-spill effect. The default is 0.35.
