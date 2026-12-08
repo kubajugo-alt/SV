@@ -22,7 +22,7 @@ zone=box(40,338,1960,386)|box(40,338,200,500)|box(1780,338,1960,500)
 fas=(mn>=196)&(mx<=250)&(np.ptp(g,2)<=12)&zone
 F=fill(biggest(cv2.morphologyEx(fas.astype(np.uint8),cv2.MORPH_OPEN,np.ones((3,3),np.uint8))>0))
 # trustmark: bright white on green wall
-logo=(mn>=215)&box(845,505,985,700)
+logo=(mn>=200)&box(845,492,985,700)
 lc=cv2.morphologyEx(logo.astype(np.uint8),cv2.MORPH_CLOSE,np.ones((3,3),np.uint8))
 n_,l_,st_,_=cv2.connectedComponentsWithStats(lc,8)
 T=fill(np.isin(l_,[i for i in range(1,n_) if st_[i,4]>150]))
