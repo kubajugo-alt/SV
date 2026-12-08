@@ -10,8 +10,7 @@ resolution works, but matching the zone's aspect ratio avoids cropping.
   python3 booth_mockup.py --left a.png ... -o still.png   # one frame
 
 Zones (masks in masks/, generated from booth-base.jpg by detect_masks.py):
-  left       left white panel; curved, so content wraps round the corner
-             onto the side face (--left-side-share of the canvas width)
+  left       left white panel, including its curved right edge
   right      right white panel
   trustmark  the S mark on the green wall
   fascia     underside of the flying fascia; content is a long strip that
@@ -94,52 +93,6 @@ def place_fascia(content, bbox, mask, sh=64):
     return cv2.remap(strip, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
 
 
-def place_wrap(content, bbox, mask, split, side_share, q=3):
-    """Left panel: one canvas wrapped round the curved corner. Columns left
-    of `split` are the front (incl. the curve); columns right of it are the
-    side face, seen edge-on, which gets `side_share` of the canvas width."""
-    x0, y0, x1, y1 = bbox
-    W, H = x1 - x0, y1 - y0
-    key = (bbox, split, side_share)
-    fw = split - x0
-    cw = round(fw / (1 - side_share)) * q
-    ch = H * q
-    if key not in _FMAP:
-        sub = mask[y0:y1, x0:x1]
-        mx = np.full((H, W), -1, np.float32)
-        my = np.full((H, W), -1, np.float32)
-        top = np.array([np.argmax(sub[:, x]) if sub[:, x].any() else -1 for x in range(W)], float)
-        bot = np.array([H - np.argmax(sub[::-1, x]) if sub[:, x].any() else -1 for x in range(W)], float)
-        # smooth the column extents (front and side separately) so a ragged
-        # mask edge does not make the content wobble
-        for lo, hi in ((0, fw), (fw, W)):
-            for arr in (top, bot):
-                seg = arr[lo:hi]
-                ok = seg >= 0
-                if ok.sum() > 3:
-                    k = min(15, ok.sum() | 1)
-                    pad = np.pad(seg[ok], k // 2, mode="edge")
-                    seg[ok] = np.median(np.lib.stride_tricks.sliding_window_view(pad, k), axis=1)
-        for x in range(W):
-            if top[x] < 0:
-                continue
-            ys = np.arange(int(top[x]), int(round(bot[x])))
-            if not len(ys):
-                continue
-            if x < fw:
-                u = (x + 0.5) / fw * (1 - side_share)
-            else:
-                u = (1 - side_share) + (x - fw + 0.5) / max(W - fw, 1) * side_share
-            a, b = top[x], bot[x]
-            mx[:, x] = u * cw - 0.5
-            my[:, x] = (np.arange(H) - a + 0.5) * ch / (b - a) - 0.5
-        _FMAP[key] = (mx, my)
-    mx, my = _FMAP[key]
-    canvas = cover(content, cw, ch)
-    return cv2.remap(canvas, mx, my, cv2.INTER_AREA if q > 1 else cv2.INTER_LINEAR,
-                     borderMode=cv2.BORDER_CONSTANT)
-
-
 def composite(base, layers, glow=0.35, gain=1.05):
     out = base.astype(np.float32)
     light = np.zeros_like(out)
@@ -163,8 +116,6 @@ def main():
     ap.add_argument("--seconds", type=float, default=8)
     ap.add_argument("--fps", type=int, default=25)
     ap.add_argument("--glow", type=float, default=0.35)
-    ap.add_argument("--left-side-share", type=float, default=0.2,
-                    help="share of the left canvas width that wraps onto the side face")
     ap.add_argument("--base", default=os.path.join(HERE, "booth-base.jpg"))
     args = ap.parse_args()
 
@@ -183,8 +134,6 @@ def main():
             mode = cfg[z]["mode"]
             if mode == "strip":
                 img = place_fascia(f, bbox, m)
-            elif mode == "wrap":
-                img = place_wrap(f, bbox, m, cfg[z]["split"], args.left_side_share)
             else:
                 img = place_rect(f, bbox)
             layers.append((alpha, bbox, img))

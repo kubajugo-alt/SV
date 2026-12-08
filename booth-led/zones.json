@@ -1,7 +1,6 @@
 {
  "left": {
-  "mode": "wrap",
-  "split": 694
+  "mode": "rect"
  },
  "right": {
   "mode": "rect"

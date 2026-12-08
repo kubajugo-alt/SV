@@ -6,14 +6,14 @@ This folder takes the booth render (`booth-base.jpg`) and puts content on the fo
 
 | Zone | Colour on map | Size in the render (px) | Aspect in the render | Test canvas used |
 |---|---|---|---|---|
-| `left`: left white panel, **curved**, wraps onto its right side | red | 329 front + 21 side × 198 | ≈ 2.1 : 1 unwrapped | 1648 × 800 |
+| `left`: left white panel, including its curved right edge | red | 329 × 198 | ≈ 1.67 : 1 | 1336 × 800 |
 | `right`: right white panel | blue | 400 × 214 | ≈ 1.87 : 1 | 1500 × 800 |
 | `trustmark`: the S mark on the green wall | magenta | 103 × 160 | ≈ 0.64 : 1 | 640 × 1000 |
 | `fascia`: underside of the flying fascia | yellow | 1815 wide strip | ≈ 40 : 1 | 3840 × 96 |
 
 These ratios are measured from the render. Swap in the LED supplier's real pixel maps once you have them. Content is cover-fitted: it is scaled to fill the zone and the overflow is centre-cropped, so any size works.
 
-- **Left panel:** it wraps round its curved right corner onto the side face, so design it as one unwrapped canvas. By default the right-most 20 % of the canvas lands on the side face. Change that with `--left-side-share` once the real side width is known. The door posts in front of the side face stay in front.
+- **Left panel:** the zone runs right up to the curved right edge. The taupe side return beyond the curve is not a screen.
 - **Fascia:** content is one long strip running left leg → front span → right leg. Text set in a horizontal strip will read along the whole fascia.
 - **Trustmark:** content shows only through the S shape. The plants in front of it stay in front.
 
