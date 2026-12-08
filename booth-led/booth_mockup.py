@@ -119,6 +119,11 @@ def main():
     ap.add_argument("--backdrop", help="one image/video spread across all screens as seen "
                     "from the front, so the artwork runs continuously between them; "
                     "a zone given its own --left/--right/... still overrides it")
+    ap.add_argument("--backdrop-zones", default=",".join(ZONES),
+                    help="comma-separated zones the backdrop covers, e.g. left,right")
+    ap.add_argument("--backdrop-skip-gaps", action="store_true",
+                    help="butt the backdrop zones together side by side, so no artwork is lost "
+                    "behind the walls between them (continuity edge to edge, not as seen through)")
     ap.add_argument("--backdrop-zoom", type=float, default=1.15,
                     help="backdrop width relative to the span of all screens (>1 leaves room to drift)")
     ap.add_argument("--backdrop-y", type=float, default=0.5,
@@ -133,9 +138,18 @@ def main():
     cfg = json.load(open(os.path.join(HERE, "zones.json")))
     srcs = {z: Source(getattr(args, z)) for z in ZONES if getattr(args, z)}
     back = Source(args.backdrop) if args.backdrop else None
-    boxes = [zones[z][1] for z in ZONES]
+    bzones = [z for z in args.backdrop_zones.split(",") if z]
+    boxes = [zones[z][1] for z in bzones]
     U = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
     Uw, Uh = U[2] - U[0], U[3] - U[1]
+    # x offset of each zone inside the backdrop band
+    xoff = {z: zones[z][1][0] - U[0] for z in bzones}
+    if args.backdrop_skip_gaps:
+        acc = 0
+        for z in sorted(bzones, key=lambda z: zones[z][1][0]):
+            xoff[z] = acc
+            acc += zones[z][1][2] - zones[z][1][0]
+        Uw = acc
 
     def backdrop_band(t):
         f = back.frame(t)
@@ -154,11 +168,12 @@ def main():
         layers = []
         if back is not None:
             band = backdrop_band(t)
-            for z in ZONES:
+            for z in bzones:
                 if z in srcs:
                     continue
                 alpha, (x0, y0, x1, y1), m = zones[z]
-                layers.append((alpha, (x0, y0, x1, y1), band[y0 - U[1]:y1 - U[1], x0 - U[0]:x1 - U[0]]))
+                bx = xoff[z]
+                layers.append((alpha, (x0, y0, x1, y1), band[y0 - U[1]:y1 - U[1], bx:bx + x1 - x0]))
         for z, src in srcs.items():
             alpha, bbox, m = zones[z]
             f = src.frame(t)

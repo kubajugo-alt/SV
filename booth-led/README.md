@@ -26,6 +26,7 @@ python3 booth_mockup.py --left L.png --right R.png --trustmark T.png --fascia F.
 ```
 
 - `--backdrop art.png` (or `.mp4`) spreads one artwork across all four screens as seen from the front, so it runs continuously from screen to screen. `--backdrop-y` picks which horizontal band of the artwork is used (0 = top, 1 = bottom). `--drift` sets a slow back-and-forth pan, one cycle per `--seconds`. A zone given its own file overrides the backdrop.
+- `--backdrop-zones left,right` limits the backdrop to chosen screens. Add `--backdrop-skip-gaps` to butt those screens together, so the artwork runs straight from one screen's edge into the next instead of being hidden behind the wall between them. Example: `python3 booth_mockup.py --backdrop city.png --backdrop-zones left,right --backdrop-skip-gaps --backdrop-y 0.45 -o city.mp4`
 - Any zone can be left out, and images and videos can be mixed.
 - Videos loop.
 - `--glow 0` turns off the light-spill effect. The default is 0.35.
