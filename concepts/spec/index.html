@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meeting Room Spec Sheets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an interior designer's FF&E spec book, calm and exact
+   IDEA one A4-landscape sheet per room with a drawing-style title block
+   PICTURE each room's concept render, large, with the current room beside it
+   COLOUR white paper, warm ink, each sheet keyed to its room's own accent
+   TYPE Jost throughout, weights doing the work
+   LAYOUT render 2/3 + side column, then the schedule table full width; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161514);--paper:light-dark(#ffffff,#1d1c1a);--ink:light-dark(#1f1c19,#ece7df);--mute:light-dark(#6d665d,#a69f95);--rule:light-dark(#ddd6cb,#3a3632);--tint:light-dark(#f6f3ee,#24221f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Jost,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.head{padding:clamp(28px,4vw,56px) 0 18px;border-bottom:2px solid var(--ink)}
+.head h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;font-weight:600;text-wrap:balance}
+.head p{margin:0;max-width:70ch;color:var(--mute)}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 0;border-bottom:1px solid var(--rule)}
+.nav a{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500;min-height:44px}
+.nav a span{width:14px;height:14px;border-radius:50%}
+.nav a:hover,.nav a:focus-visible{text-decoration:underline}
+.sheet{margin:clamp(28px,4vw,48px) 0;border:1px solid var(--rule);background:var(--paper);padding:clamp(16px,2.4vw,28px);border-top:8px solid var(--ac)}
+.tb{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 32px;padding-bottom:14px;border-bottom:1px solid var(--rule);margin-bottom:18px}
+.tb-name{display:flex;align-items:baseline;gap:14px}
+.no{color:var(--mute);font-weight:500}
+.tb h2{margin:0;font-size:clamp(30px,3.6vw,42px);line-height:1.05;letter-spacing:-.02em;font-weight:600}
+.tb dl{display:flex;flex-wrap:wrap;gap:4px 26px;margin:0}
+.tb dl div{display:flex;flex-direction:column}
+dt{font-size:13px;color:var(--mute)}dd{margin:0;font-weight:500}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
+figure{margin:0}
+.render img{display:block;width:100%;height:100%;object-fit:cover;aspect-ratio:3/2}
+.side{display:flex;flex-direction:column}
+.concept{margin:0 0 6px;font-size:17px}
+h3{font-size:16px;font-weight:600;margin:18px 0 8px}
+.sw{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:8px}
+.sw li{font-size:13px;line-height:1.3}
+.sw span{display:block;height:38px;border-radius:3px;margin-bottom:4px;box-shadow:inset 0 0 0 1px rgb(0 0 0/.08)}
+.before{margin-top:auto}
+.before img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;filter:saturate(.85)}
+.th{margin-top:24px;padding-top:14px;border-top:1px solid var(--rule)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:500;font-size:13px;color:var(--mute);border-bottom:1.5px solid var(--ink);padding:6px 10px 6px 0}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td a{text-decoration-color:var(--ac);text-decoration-thickness:2px;text-underline-offset:3px}
+td a:hover,td a:focus-visible{color:var(--ac)}
+.ref{font-weight:600;color:var(--ac);white-space:nowrap}
+.n{text-align:right;white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:6px}
+.two ul{margin:0;padding-left:18px}.two li{margin-bottom:4px}
+.foot{color:var(--mute);font-size:14px;padding:8px 0 40px;max-width:80ch}
+@media(max-width:820px){.top,.two{grid-template-columns:minmax(0,1fr)}.before{max-width:360px}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}}
+@page{size:A4 landscape;margin:10mm}
+@media print{.nav,.head p{display:none}.sheet{break-before:page;margin:0;border:0;padding:0}.render img,.before img{aspect-ratio:auto;max-height:95mm}body{font-size:11pt}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<div class="wrap">
+<header class="head"><h1>Six meeting rooms, three regions, one Japandi language</h1>
+<p>One sheet per room: concept render, palette, the room today, and a SKLUM furniture schedule with links. Site finishes such as plaster, panels and lattice are bespoke and listed separately.</p></header>
+<nav class="nav" aria-label="Rooms"><a href="#hanji"><span style="background:#7f9a86"></span>Hanji</a><a href="#ink-celadon"><span style="background:#5f6b66"></span>Ink &amp; Celadon</a><a href="#sahel"><span style="background:#b5643f"></span>Sahel</a><a href="#baobab"><span style="background:#c98b2e"></span>Baobab</a><a href="#mashrabiya"><span style="background:#b9853f"></span>Mashrabiya</a><a href="#oasis"><span style="background:#9c6b4e"></span>Oasis</a></nav>
+
+<section class="sheet" id="hanji" style="--ac:#7f9a86">
+ <header class="tb">
+  <div class="tb-name"><span class="no">Room 1</span><h2>Hanji</h2></div>
+  <dl><div><dt>Theme</dt><dd>East Asia</dd></div><div><dt>Seats</dt><dd>8</dd></div><div><dt>Style</dt><dd>Japandi</dd></div><div><dt>Sheet</dt><dd>1 of 6</dd></div></dl>
+ </header>
+ <div class="top">
+  <figure class="render"><img src="img/room1-hanji.jpg" alt="Hanji concept render" loading="lazy"></figure>
+  <aside class="side">
+   <p class="concept">Quiet paper-and-oak room. Backlit mulberry-paper panels replace the stone wall, so the room glows rather than displays. Pale white oak, paper cord and one celadon note.</p>
+   <h3>Palette</h3><ul class="sw"><li><span style="background:#efe8da"></span>Rice paper</li><li><span style="background:#cfae84"></span>White oak</li><li><span style="background:#c9b48f"></span>Paper cord</li><li><span style="background:#93a994"></span>Celadon</li><li><span style="background:#2b2a28"></span>Sumi ink</li></ul>
+   <h3>Today</h3><figure class="before"><img src="img/before1.jpg" alt="Room 1 as it is now" loading="lazy"></figure>
+  </aside>
+ </div>
+ <h3 class="th">Furniture and lighting from SKLUM</h3>
+ <div class="scroll"><table class="stack ffe"><thead><tr><th>Ref</th><th>Item</th><th>SKLUM product</th><th>Finish</th><th class="n">Qty</th><th class="n">Unit</th></tr></thead><tbody><tr><td class="ref">C1</td><td>Dining chair</td><td><a href="https://www.sklum.com/uk/buy-dining-chairs/152433-mara-oak-wood-dining-chair.html">Mara: oak frame, braided paper-cord seat</a></td><td>Natural oak</td><td class="n">8</td><td class="n">—</td></tr><tr><td class="ref">T1</td><td>Meeting table</td><td><a href="https://www.sklum.com/uk/buy-dining-table/159732-extendable-dining-table-in-oak-wood-220-320x95-cm-treveris.html">Treveris extendable 220–320 × 95 cm, oak veneer</a></td><td>Natural oak</td><td class="n">1</td><td class="n">—</td></tr><tr><td class="ref">L1</td><td>Pendant</td><td><a href="https://www.sklum.com/uk/buy-pendant-lamps/149052-gogian-rice-paper-ceiling-lamp.html">Gogian rice-paper pendant, Ø50 cm</a></td><td>White</td><td class="n">1</td><td class="n">£26.95</td></tr><tr><td class="ref">S1</td><td>Wall shelf</td><td><a href="https://www.sklum.com/ie/buy-bookshelves-and-cabinets/64482-ash-wood-wall-shelf-ohre.html">Ohre floating shelf, ash wood on black iron brackets</a></td><td>Natural ash / black</td><td class="n">4</td><td class="n">—</td></tr><tr><td class="ref">A1</td><td>Corner floor lamp</td><td><a href="https://www.sklum.com/ie/buy-floor-lamps/92233-menak-braided-paper-floor-lamp.html">Menak braided-paper floor lamp</a></td><td>Natural</td><td class="n">1</td><td class="n">—</td></tr><tr><td class="ref">A2</td><td>Shelf vase</td><td><a href="https://www.sklum.com/fr/acheter-vases-jardinieres-et-plantes/145684-vase-en-ceramique-henrik.html">Henrik matte ceramic vase, 26 cm</a></td><td>Sand</td><td class="n">2</td><td class="n">—</td></tr></tbody></table></div>
+ <div class="two">
+  <div><h3>Site finishes and styling</h3><ul><li>Feature wall: backlit paper panels (hanji or paper-laminate acrylic) in a 40 mm white-oak grid, warm-white LED behind (2700K).</li><li>Shelves: built-in units removed; 4 × Ohre ash shelves (2 per side of TV) fixed through the paper-panel grid into the wall behind; props kept to 2–3 per shelf.</li><li>Styling: celadon bowl with moss on table; raku bowl, porcelain cups, ink stone, linen books.</li></ul></div>
+  <div><h3>Notes</h3><ul><li>Treveris is 220 cm closed. Check against the current table length; if tight, Keira ash 160 × 80 cm seats 6.</li><li>Henrik is listed on SKLUM France; confirm the UK listing before ordering.</li></ul></div>
+ </div>
+</section>
+<section class="sheet" id="ink-celadon" style="--ac:#5f6b66">
+ <header class="tb">
+  <div class="tb-name"><span class="no">Room 5</span><h2>Ink &amp; Celadon</h2></div>
+  <dl><div><dt>Theme</dt><dd>East Asia</dd></div><div><dt>Seats</dt><dd>6</dd></div><div><dt>Style</dt><dd>Japandi</dd></div><div><dt>Sheet</dt><dd>2 of 6</dd></div></dl>
+ </header>
+ <div class="top">
+  <figure class="render"><img src="img/room5-ink-celadon.jpg" alt="Ink &amp; Celadon concept render" loading="lazy"></figure>
+  <aside class="side">
+   <p class="concept">A scholar&#x27;s study pared back. Grey limewash with a faint ink-wash mountain, dark smoked timber and charcoal upholstery; celadon and a single scholar&#x27;s rock on the shelves.</p>
+   <h3>Palette</h3><ul class="sw"><li><span style="background:#b9b6ae"></span>Limewash grey</li><li><span style="background:#6e706c"></span>Ink wash</li><li><span style="background:#3a2e26"></span>Smoked oak</li><li><span style="background:#4a4b4d"></span>Charcoal wool</li><li><span style="background:#8fa79a"></span>Celadon</li></ul>
+   <h3>Today</h3><figure class="before"><img src="img/before5.jpg" alt="Room 5 as it is now" loading="lazy"></figure>
+  </aside>
+ </div>
+ <h3 class="th">Furniture and lighting from SKLUM</h3>
+ <div class="scroll"><table class="stack ffe"><thead><tr><th>Ref</th><th>Item</th><th>SKLUM product</th><th>Finish</th><th class="n">Qty</th><th class="n">Unit</th></tr></thead><tbody><tr><td class="ref">C1</td><td>Dining chair</td><td><a href="https://www.sklum.com/ie/buy-dining-chairs/76100-dining-chair-in-fabric-and-cloda-wood.html">Cloda upholstered chair, rubberwood frame</a></td><td>Dark wood / Grey</td><td class="n">6</td><td class="n">€114.95</td></tr><tr><td class="ref">T1</td><td>Meeting table</td><td><a href="https://www.sklum.com/ie/buy-dining-table/82989-rectangular-wood-dining-table-180x90-cm-kerhen.html">Kerhen 180 × 90 cm, rubberwood veneer</a></td><td>Dark brown</td><td class="n">1</td><td class="n">€349.95</td></tr><tr><td class="ref">L1</td><td>Pendant</td><td><a href="https://www.sklum.com/uk/buy-pendant-lamps/66098-kena-braided-paper-ceiling-lamp.html">Kena braided-paper pendant, Ø40 × 36 cm shade</a></td><td>White</td><td class="n">1</td><td class="n">—</td></tr><tr><td class="ref">S1</td><td>Wall shelves</td><td><a href="https://www.sklum.com/ie/buy-floating-shelves/210838-set-of-2-breezee-wooden-wall-shelves.html">Veleta set of 2 open wall shelves, acacia, matte lacquer</a></td><td>Dark acacia brown</td><td class="n">1 set</td><td class="n">—</td></tr><tr><td class="ref">A1</td><td>Shelf vase</td><td><a href="https://www.sklum.com/uk/buy-vases/118544-ceramic-vase-sabel.html">Sabel matte ceramic vase, 20 cm</a></td><td>Neutral</td><td class="n">2</td><td class="n">—</td></tr></tbody></table></div>
+ <div class="two">
+  <div><h3>Site finishes and styling</h3><ul><li>Feature wall: warm-grey limewash; ink-wash mountain as a printed wallcovering or hand-painted, kept below 15% contrast.</li><li>Shelves: built-in units removed; Veleta dark-acacia shelves either side of TV; scholar&#x27;s rock on a carved stand, celadon vase, thread-bound books, lacquer box.</li><li>Keep the existing air purifier, repositioned in the corner.</li></ul></div>
+  <div><h3>Notes</h3><ul><li>Cloda has no armrests; the render shows armchairs. Olea Signature in dark oak is the armchair alternative.</li><li>Prices from SKLUM Ireland (€). Check the UK listing.</li></ul></div>
+ </div>
+</section>
+<section class="sheet" id="sahel" style="--ac:#b5643f">
+ <header class="tb">
+  <div class="tb-name"><span class="no">Room 3</span><h2>Sahel</h2></div>
+  <dl><div><dt>Theme</dt><dd>Africa</dd></div><div><dt>Seats</dt><dd>6</dd></div><div><dt>Style</dt><dd>Japandi</dd></div><div><dt>Sheet</dt><dd>3 of 6</dd></div></dl>
+ </header>
+ <div class="top">
+  <figure class="render"><img src="img/room3-sahel.jpg" alt="Sahel concept render" loading="lazy"></figure>
+  <aside class="side">
+   <p class="concept">Earth architecture, not safari. Terracotta clay plaster with a Kuba-cloth relief, grazed by light; dark walnut, tan leather and a big raffia disc overhead.</p>
+   <h3>Palette</h3><ul class="sw"><li><span style="background:#b5643f"></span>Terracotta</li><li><span style="background:#d29a5c"></span>Sahel ochre</li><li><span style="background:#4a2f22"></span>Walnut</li><li><span style="background:#a8683e"></span>Tan leather</li><li><span style="background:#2f3a5a"></span>Indigo</li></ul>
+   <h3>Today</h3><figure class="before"><img src="img/before3.jpg" alt="Room 3 as it is now" loading="lazy"></figure>
+  </aside>
+ </div>
+ <h3 class="th">Furniture and lighting from SKLUM</h3>
+ <div class="scroll"><table class="stack ffe"><thead><tr><th>Ref</th><th>Item</th><th>SKLUM product</th><th>Finish</th><th class="n">Qty</th><th class="n">Unit</th></tr></thead><tbody><tr><td class="ref">C1</td><td>Dining chair</td><td><a href="https://www.sklum.com/ie/buy-dining-chairs/133369-leather-dining-chair-visby.html">Visby: teak frame, cowhide leather seat</a></td><td>Beige Vintage</td><td class="n">6</td><td class="n">—</td></tr><tr><td class="ref">T1</td><td>Meeting table</td><td><a href="https://www.sklum.com/uk/buy-dining-table/188993-rectangular-dining-table-180x90-cm-in-mdf-with-walnut-veneer-luanda.html">Luanda 180 × 90 cm, walnut veneer</a></td><td>Brown chestnut</td><td class="n">1</td><td class="n">£579.95</td></tr><tr><td class="ref">L1</td><td>Pendant</td><td><a href="https://www.sklum.com/uk/buy-pendant-lamps/146641-benavid-ceiling-lamp.html">Benavid raffia pendant, Ø75 cm</a></td><td>Natural / black</td><td class="n">1</td><td class="n">£62.95 (Ø100)</td></tr><tr><td class="ref">A1</td><td>Shelf vessel</td><td><a href="https://www.sklum.com/uk/buy-vases/145924-elishia-decorative-terracotta-vase.html">Elishia terracotta vase, 25 / 30 cm</a></td><td>Terracotta</td><td class="n">2</td><td class="n">£27.95–34.95</td></tr><tr><td class="ref">S1</td><td>Wall shelf</td><td><a href="https://www.sklum.com/ie/buy-floating-shelves/91965-kafren-wood-and-steel-wall-shelving.html">Kafren floating shelf, paulownia wood on black steel</a></td><td>Natural / black</td><td class="n">5</td><td class="n">—</td></tr><tr><td class="ref">A2</td><td>Corner stool</td><td><a href="https://www.sklum.com/ie/buy-low-stools/3674-pid-stool.html">Pid low stool, used as plant stand</a></td><td>Natural</td><td class="n">1</td><td class="n">—</td></tr><tr><td class="ref">A3</td><td>Corner vase</td><td><a href="https://www.sklum.com/uk/buy-vases/145705-kirsten-ceramic-vase.html">Kirsten ceramic vase, with dried branch</a></td><td>Black</td><td class="n">1</td><td class="n">—</td></tr></tbody></table></div>
+ <div class="two">
+  <div><h3>Site finishes and styling</h3><ul><li>Feature wall: clay or tadelakt-effect plaster in terracotta, with a 10–15 mm low-relief geometric pattern; linear LED grazing from above.</li><li>Shelves: built-in units removed; 5 × Kafren wood-and-steel shelves (2 left, 3 right of TV); burnished black vessel, indigo adire cloth, framed Kuba-cloth swatch, dried protea.</li><li>Table centre: black clay bowl with dried grasses.</li></ul></div>
+  <div><h3>Notes</h3><ul><li>SKLUM has no woven-leather-strap chair. Visby (upholstered leather on teak) is the nearest match.</li><li>Visby colour names vary by listing. Confirm the tan shade.</li></ul></div>
+ </div>
+</section>
+<section class="sheet" id="baobab" style="--ac:#c98b2e">
+ <header class="tb">
+  <div class="tb-name"><span class="no">Room 2</span><h2>Baobab</h2></div>
+  <dl><div><dt>Theme</dt><dd>Africa</dd></div><div><dt>Seats</dt><dd>8</dd></div><div><dt>Style</dt><dd>Japandi</dd></div><div><dt>Sheet</dt><dd>4 of 6</dd></div></dl>
+ </header>
+ <div class="top">
+  <figure class="render"><img src="img/room2-baobab.jpg" alt="Baobab concept render" loading="lazy"></figure>
+  <aside class="side">
+   <p class="concept">Sun-warmed and light. Ochre limewash with a band of carved fluting, pale ash and woven seats, grass pendants and a curated shelf of clay, wire weaving and mud-cloth.</p>
+   <h3>Palette</h3><ul class="sw"><li><span style="background:#c98b2e"></span>Ochre</li><li><span style="background:#d8bf98"></span>Pale ash</li><li><span style="background:#b99560"></span>Rattan</li><li><span style="background:#3b3631"></span>Charcoal clay</li><li><span style="background:#ebe2cf"></span>Mud-cloth cream</li></ul>
+   <h3>Today</h3><figure class="before"><img src="img/before2.jpg" alt="Room 2 as it is now" loading="lazy"></figure>
+  </aside>
+ </div>
+ <h3 class="th">Furniture and lighting from SKLUM</h3>
+ <div class="scroll"><table class="stack ffe"><thead><tr><th>Ref</th><th>Item</th><th>SKLUM product</th><th>Finish</th><th class="n">Qty</th><th class="n">Unit</th></tr></thead><tbody><tr><td class="ref">C1</td><td>Table + chairs set</td><td><a href="https://www.sklum.com/uk/buy-packs-of-tables-and-chairs/119628-rectangular-wood-dining-table-set-180x90-cm-arnaiz-and-6-chairs-with-wood-armrests-lali-style.html">Arnaiz 180 × 90 cm table with 6 Lali ash and rattan armchairs</a></td><td>Natural</td><td class="n">1 set</td><td class="n">—</td></tr><tr><td class="ref">C2</td><td>Extra chairs</td><td><a href="https://www.sklum.com/uk/buy-dining-chairs/104326-chair-with-armrests-in-wood-lali-style.html">Lali ash and rattan armchair (to make 8)</a></td><td>Natural</td><td class="n">2</td><td class="n">—</td></tr><tr><td class="ref">L1</td><td>Pendant</td><td><a href="https://www.sklum.com/uk/buy-pendant-lamps/154741-darwan-ceiling-lamp.html">Darwan natural seagrass pendant</a></td><td>Natural</td><td class="n">2</td><td class="n">£79.90</td></tr><tr><td class="ref">A1</td><td>Shelf vessel</td><td><a href="https://www.sklum.com/uk/buy-vases/145945-agnon-decorative-terracotta-vase.html">Agnon terracotta vase</a></td><td>Terracotta</td><td class="n">2</td><td class="n">£27.95</td></tr><tr><td class="ref">S1</td><td>Wall shelf</td><td><a href="https://www.sklum.com/uk/buy-floating-shelves/141226-judson-rattan-wall-shelf.html">Judson rattan wall shelf, 2 shelves</a></td><td>Natural</td><td class="n">2</td><td class="n">£84.95</td></tr><tr><td class="ref">A2</td><td>Corner planter</td><td><a href="https://www.sklum.com/uk/buy-plant-pot/215271-aurevi-cement-planter.html">Aurevi cement planter, with olive tree</a></td><td>Cement grey</td><td class="n">1</td><td class="n">—</td></tr></tbody></table></div>
+ <div class="two">
+  <div><h3>Site finishes and styling</h3><ul><li>Feature wall: ochre limewash; upper band of vertical fluting (plaster or MDF fluted panel, painted to match).</li><li>Shelves: built-in units removed; one Judson rattan unit each side of TV; charcoal clay vase, telephone-wire bowl, river stone on small plinth, framed mud-cloth panel.</li><li>Table centre: terracotta bowl with seed pods.</li></ul></div>
+  <div><h3>Notes</h3><ul><li>Arnaiz top is MDF with rubberwood veneer; ash is in the chairs only.</li><li>Lali seats are rattan cane, not sisal cord as rendered. Mara (paper cord) is the alternative.</li></ul></div>
+ </div>
+</section>
+<section class="sheet" id="mashrabiya" style="--ac:#b9853f">
+ <header class="tb">
+  <div class="tb-name"><span class="no">Room 4</span><h2>Mashrabiya</h2></div>
+  <dl><div><dt>Theme</dt><dd>Middle East</dd></div><div><dt>Seats</dt><dd>8</dd></div><div><dt>Style</dt><dd>Japandi</dd></div><div><dt>Sheet</dt><dd>5 of 6</dd></div></dl>
+ </header>
+ <div class="top">
+  <figure class="render"><img src="img/room4-mashrabiya.jpg" alt="Mashrabiya concept render" loading="lazy"></figure>
+  <aside class="side">
+   <p class="concept">Stone, lattice and light. Travertine wall and table, oak lattice glowing behind the shelves, oatmeal bouclé, smoked-amber glass. Pattern comes from shadow, not souvenirs.</p>
+   <h3>Palette</h3><ul class="sw"><li><span style="background:#ddd0bc"></span>Travertine</li><li><span style="background:#e6ddcf"></span>Oatmeal bouclé</li><li><span style="background:#c79c6a"></span>Light oak</li><li><span style="background:#8a6a3c"></span>Smoked amber</li><li><span style="background:#b9853f"></span>Brass</li></ul>
+   <h3>Today</h3><figure class="before"><img src="img/before4.jpg" alt="Room 4 as it is now" loading="lazy"></figure>
+  </aside>
+ </div>
+ <h3 class="th">Furniture and lighting from SKLUM</h3>
+ <div class="scroll"><table class="stack ffe"><thead><tr><th>Ref</th><th>Item</th><th>SKLUM product</th><th>Finish</th><th class="n">Qty</th><th class="n">Unit</th></tr></thead><tbody><tr><td class="ref">C1</td><td>Armchair</td><td><a href="https://www.sklum.com/ie/buy-dining-chairs/137830-mallory-acacia-wood-and-chenille-dining-chair.html">Mallory: acacia frame, bouclé upholstery</a></td><td>Natural / cream</td><td class="n">8</td><td class="n">€254.95</td></tr><tr><td class="ref">T1</td><td>Meeting table</td><td><a href="https://www.sklum.com/uk/buy-garden-dining-tables/173644-rectangular-extendable-garden-table-220-280x100-cm-in-ceramic-and-aluminum-zinti.html">Zinti extendable 220–280 × 100 cm, ceramic top</a></td><td>Beige cream</td><td class="n">1</td><td class="n">—</td></tr><tr><td class="ref">L1</td><td>Pendant</td><td><a href="https://www.sklum.com/uk/buy-pendant-lamps/148881-lorain-metal-and-glass-ceiling-lamp.html">Lorain smoked-glass pendant</a></td><td>Smoked / black</td><td class="n">2</td><td class="n">£44.95</td></tr><tr><td class="ref">A1</td><td>Shelf vessel</td><td><a href="https://www.sklum.com/uk/buy-vases/79968-recycled-glass-vase-18-cm-jound.html">Jound recycled glass vase, 18 cm</a></td><td>Yellow amber</td><td class="n">2</td><td class="n">£14.95</td></tr><tr><td class="ref">S1</td><td>Wall shelf</td><td><a href="https://www.sklum.com/uk/buy-floating-shelves/226989-serbian-stainless-steel-and-natural-stone-wall-shelf.html">Serbian 45 cm shelf, brushed stainless steel on natural stone</a></td><td>Travertine</td><td class="n">6</td><td class="n">£110.95</td></tr><tr><td class="ref">A2</td><td>Corner side table</td><td><a href="https://www.sklum.com/uk/buy-side-tables-and-coffee-tables/159025-round-side-table-in-cement-with-travertine-look-o38-cm-velia.html">Velia round side table, cement with travertine look, Ø38 cm</a></td><td>Travertine look</td><td class="n">1</td><td class="n">—</td></tr><tr><td class="ref">A3</td><td>Corner vase</td><td><a href="https://www.sklum.com/uk/buy-vases/79968-recycled-glass-vase-18-cm-jound.html">Jound recycled glass vase, with olive stems</a></td><td>Yellow amber</td><td class="n">1</td><td class="n">£14.95</td></tr></tbody></table></div>
+ <div class="two">
+  <div><h3>Site finishes and styling</h3><ul><li>Feature wall: honed travertine or travertine-effect porcelain slab.</li><li>Shelves: built-in lattice units removed; 6 × Serbian steel-and-travertine shelves (3 per side); brass bowl, travertine sphere, framed calligraphy fragment.</li><li>Table centre: stone bowl with an olive branch.</li></ul></div>
+  <div><h3>Notes</h3><ul><li>SKLUM has no rectangular travertine table. Zinti is sold as a garden table (ceramic and aluminium) and suits indoors; ask SKLUM for the Beige Cream top.</li><li>Mallory is also sold in packs of 2 (€579.95).</li></ul></div>
+ </div>
+</section>
+<section class="sheet" id="oasis" style="--ac:#9c6b4e">
+ <header class="tb">
+  <div class="tb-name"><span class="no">Room 6</span><h2>Oasis</h2></div>
+  <dl><div><dt>Theme</dt><dd>Middle East</dd></div><div><dt>Seats</dt><dd>10</dd></div><div><dt>Style</dt><dd>Japandi</dd></div><div><dt>Sheet</dt><dd>6 of 6</dd></div></dl>
+ </header>
+ <div class="top">
+  <figure class="render"><img src="img/room6-oasis.jpg" alt="Oasis concept render" loading="lazy"></figure>
+  <aside class="side">
+   <p class="concept">Desert at dusk for the largest room. Desert-rose plaster, warm walnut-brown oak, rust upholstery and brass light; teal glass as the one cool note.</p>
+   <h3>Palette</h3><ul class="sw"><li><span style="background:#c99a82"></span>Desert rose</li><li><span style="background:#5b3a26"></span>Brown oak</li><li><span style="background:#8a4a2e"></span>Rust chenille</li><li><span style="background:#b8913f"></span>Brass</li><li><span style="background:#2f6f6a"></span>Teal glass</li></ul>
+   <h3>Today</h3><figure class="before"><img src="img/before6.jpg" alt="Room 6 as it is now" loading="lazy"></figure>
+  </aside>
+ </div>
+ <h3 class="th">Furniture and lighting from SKLUM</h3>
+ <div class="scroll"><table class="stack ffe"><thead><tr><th>Ref</th><th>Item</th><th>SKLUM product</th><th>Finish</th><th class="n">Qty</th><th class="n">Unit</th></tr></thead><tbody><tr><td class="ref">C1</td><td>Dining chair</td><td><a href="https://www.sklum.com/ie/buy-dining-chairs/222731-olea-signature-upholstered-oak-wood-dining-chair.html">Olea Signature: oak frame, chenille upholstery</a></td><td>Brown oak / Rust brown</td><td class="n">10</td><td class="n">€214.95</td></tr><tr><td class="ref">T1</td><td>Meeting table</td><td><a href="https://www.sklum.com/uk/buy-dining-table/236595-rectangular-dining-table-220-320x95-cm-extendable-in-treveris-wood.html">Treveris extendable 220–320 × 95 cm</a></td><td>Brown oak</td><td class="n">1</td><td class="n">—</td></tr><tr><td class="ref">L1</td><td>Pendant</td><td><a href="https://www.sklum.com/uk/buy-pendant-lamps/74548-ceiling-lamp-in-metal-boyi.html">Boyi metal pendant with glass</a></td><td>Gold</td><td class="n">2</td><td class="n">€44.95</td></tr><tr><td class="ref">S1</td><td>Wall shelf</td><td><a href="https://www.sklum.com/uk/buy-floating-shelves/132676-glass-steel-wall-shelf-amelia.html">Amelia wall shelf, tempered glass on stainless steel</a></td><td>Matte gold</td><td class="n">2</td><td class="n">£254.95</td></tr><tr><td class="ref">A1</td><td>Shelf vessel</td><td><a href="https://www.sklum.com/uk/buy-vases/71683-recycled-glass-vase-kimma.html">Kimma recycled glass vase</a></td><td>Green / amber</td><td class="n">2</td><td class="n">£14.95</td></tr><tr><td class="ref">A2</td><td>Corner side table</td><td><a href="https://www.sklum.com/uk/buy-side-tables-and-coffee-tables/207192-square-side-table-35x35-cm-in-mdf-and-natural-aluret-stone.html">Square side table 35 × 35 cm, natural Aluret stone</a></td><td>Travertine</td><td class="n">1</td><td class="n">—</td></tr><tr><td class="ref">A3</td><td>Corner vase</td><td><a href="https://www.sklum.com/uk/buy-vases/145705-kirsten-ceramic-vase.html">Kirsten ceramic vase, with dried branch</a></td><td>Cream</td><td class="n">1</td><td class="n">—</td></tr></tbody></table></div>
+ <div class="two">
+  <div><h3>Site finishes and styling</h3><ul><li>Feature wall: tadelakt-effect plaster in soft desert rose.</li><li>Shelves: built-in units removed; one Amelia gold-and-glass unit each side of TV; teal glass bottles, clay water jar, framed zellige study, brass tray, dried palm frond.</li><li>Corner: stone side table with Kirsten vase replaces the belly basket; keep the palm.</li></ul></div>
+  <div><h3>Notes</h3><ul><li>SKLUM has no pierced-brass cylinder pendant. Boyi is the closest gold option; a pierced brass shade would need a specialist lighting supplier.</li><li>Olea Signature also comes in packs of 4 (€769.95): 2 packs + 2 singles = 10.</li><li>Treveris at 220 cm closed seats 8; extend for 10.</li></ul></div>
+ </div>
+</section>
+<p class="foot">Products and prices come from SKLUM's published listings (UK in £, Ireland in €) as found in December 2026. Prices marked “—” were not shown in the listing. Check stock, finish and price on each page before ordering; some pieces are listed only on the Irish or French store. Renders are concept visuals generated from photos of the existing rooms.</p>
+</div>
+</body></html>

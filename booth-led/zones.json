@@ -1,0 +1,14 @@
+{
+ "left": {
+  "mode": "rect"
+ },
+ "right": {
+  "mode": "rect"
+ },
+ "trustmark": {
+  "mode": "rect"
+ },
+ "fascia": {
+  "mode": "strip"
+ }
+}
