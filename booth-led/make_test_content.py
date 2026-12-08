@@ -2,7 +2,7 @@
 sized to each zone's aspect ratio, to check the mapping."""
 import os, subprocess, cv2, numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'test-content'); os.makedirs(OUT,exist_ok=True)
-SIZES={'left':(1344,800),'right':(1500,800),'trustmark':(640,1000),'fascia':(3840,96)}
+SIZES={'left':(1648,800),'right':(1500,800),'trustmark':(640,1000),'fascia':(3840,96)}
 FPS,SEC=25,6
 def frame(z,w,h,t):
     x=np.linspace(0,1,w)[None,:]; y=np.linspace(0,1,h)[:,None]
@@ -20,6 +20,9 @@ def frame(z,w,h,t):
     else:
         cv2.putText(img,label,(int(w*0.06),int(h*0.55)),cv2.FONT_HERSHEY_DUPLEX,s,(20,20,20),max(1,int(s*2)))
         cv2.rectangle(img,(2,2),(w-3,h-3),(0,0,0),4)
+        if z=='left':  # mark where the canvas wraps onto the side face (last 20%)
+            xs=int(w*0.8); cv2.line(img,(xs,0),(xs,h),(0,0,0),6)
+            cv2.putText(img,'SIDE',(xs+int(w*0.03),int(h*0.3)),cv2.FONT_HERSHEY_DUPLEX,s*0.8,(20,20,20),max(1,int(s*2)))
     return img
 for z,(w,h) in SIZES.items():
     p=subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','rawvideo','-pix_fmt','bgr24','-s',f'{w}x{h}','-r',str(FPS),'-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','18',os.path.join(OUT,f'{z}.mp4')],stdin=subprocess.PIPE)

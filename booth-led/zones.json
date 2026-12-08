@@ -1,0 +1,15 @@
+{
+ "left": {
+  "mode": "wrap",
+  "split": 694
+ },
+ "right": {
+  "mode": "rect"
+ },
+ "trustmark": {
+  "mode": "rect"
+ },
+ "fascia": {
+  "mode": "strip"
+ }
+}
