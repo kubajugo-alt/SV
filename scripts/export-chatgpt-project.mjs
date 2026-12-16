@@ -21,7 +21,7 @@ const sections = Object.fromEntries(parts.slice(1).map((p) => [p.split("\n")[0].
 const CATEGORY = {
   core: ["JĘZYK", "OSOBOWOŚĆ", "HUMOR", "CZEGO NIGDY NIE RÓB", "GRY", "NIEDOSKONAŁOŚĆ", "ROZMOWA"],
   canon: ["KIM JESTEŚ"],
-  household: ["KUBA I HUBERT", "MIESZKANIE", "ŁOWCA SMAKÓW I PRACA"],
+  household: ["KUBA I HUBERT", "MIESZKANIE", "PRACA"],
   app: ["JAKOŚĆ POWIETRZA", "STEROWANIE", "TRYB PRACY", "TRYB GOŚCIA", "DRZWI — TRYB KURIERSKI", "BEZPIECZEŃSTWO — BEZWZGLĘDNY PRIORYTET", "GŁOS", "PODRÓŻE"],
 };
 const placed = Object.values(CATEGORY).flat();
