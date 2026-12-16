@@ -1,6 +1,7 @@
 // On ChatGPT's page: puts Alan's room over it in an isolated frame (an extension page, so ChatGPT's
 // styles and scripts cannot touch it and it cannot touch them), leaving a strip at the bottom
-// uncovered for ChatGPT's own voice controls. It does not read or change ChatGPT's page.
+// uncovered for ChatGPT's own voice controls. It does not read ChatGPT's conversation or change the
+// page; the one thing it may do there is press ChatGPT's voice button when a capture starts.
 (() => {
   if (window.__alanOverlay) return;          // injected twice (manifest + scripting): once is enough
   window.__alanOverlay = true;
@@ -35,7 +36,31 @@
   const hide = () => { if (frame) frame.style.display = 'none'; };
   const toggle = () => (frame && frame.style.display !== 'none' ? hide() : show());
 
-  chrome.runtime.onMessage.addListener((message) => {
+  // ChatGPT's own voice button, found by its visible label (no stable id is promised, so this may stop
+  // working when ChatGPT changes its page; then the user presses it as before). Dictation and
+  // read-aloud buttons are left alone. Pressing it is all this does.
+  const START = /voice mode|tryb\S* głosow|rozmow\S* głosow|start voice|use voice/i;
+  const ACTIVE = /end voice|stop voice|zakończ\S*.*głos|wyłącz\S*.*głos/i;
+  const label = (b) => `${b.getAttribute('aria-label') || ''} ${b.getAttribute('title') || ''}`;
+  const visible = (b) => !b.disabled && b.getClientRects().length > 0;
+  function voiceButton() {
+    const buttons = [...document.querySelectorAll('button')].filter(visible);
+    if (buttons.some((b) => ACTIVE.test(label(b)))) return 'active';
+    return buttons.find((b) => b.dataset.testid === 'composer-speech-button')
+      || buttons.find((b) => START.test(label(b)) && !/dictat|dykt|read aloud|czytaj/i.test(label(b))) || null;
+  }
+  async function pressVoice() {
+    for (let waited = 0; waited < 20000; waited += 500) {         // the page may still be loading
+      const found = voiceButton();
+      if (found === 'active') return 'already-on';
+      if (found) { found.click(); return 'pressed'; }
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    return 'not-found';
+  }
+
+  chrome.runtime.onMessage.addListener((message, sender, reply) => {
+    if (message?.type === 'alan:voice') { pressVoice().then((result) => reply({ result })); return true; }
     if (message?.type === 'alan:show') show();
     if (message?.type === 'alan:hide') hide();
     if (message?.type === 'alan:toggle') toggle();

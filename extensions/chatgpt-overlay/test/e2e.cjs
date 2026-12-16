@@ -43,7 +43,7 @@ const overlayState = () => ({ at: performance.timeOrigin + performance.now(), le
   });
   // The stand-in ChatGPT page is served by the test itself; the real site is never contacted.
   await ctx.route('https://chatgpt.com/**', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8',
-    body: '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#212121"><footer style="position:fixed;bottom:0;left:0;right:0;height:100px;display:flex;gap:20px;align-items:center;justify-content:center"><button id="mic">mic</button><button id="end">end voice</button></footer></body>' }));
+    body: '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#212121"><footer style="position:fixed;bottom:0;left:0;right:0;height:100px;display:flex;gap:20px;align-items:center;justify-content:center"><button id="mic">mic</button><button id="end">end voice</button><button aria-label="Dictate button" onclick="window.dictated=1">d</button><button aria-label="Start voice mode" onclick="window.voiceClicks=(window.voiceClicks||0)+1">v</button></footer></body>' }));
   let [worker] = ctx.serviceWorkers();
   if (!worker) worker = await ctx.waitForEvent('serviceworker', { timeout: 15000 });
   const id = new URL(worker.url()).host;
@@ -140,6 +140,10 @@ const overlayState = () => ({ at: performance.timeOrigin + performance.now(), le
   check('the overlay inside the ChatGPT page moves with the voice', inFrame.some((s) => s.level > 0.2), `max ${Math.max(0, ...inFrame.map((s) => s.level)).toFixed(2)}`);
   const shapes = [...new Set(inFrame.map((s) => s.mouth).filter(Boolean))];
   check('the mouth takes shapes from the sound (bands reach the overlay)', shapes.length > 0, shapes.join(' '));
+  // When a capture starts, the bridge presses ChatGPT's own voice button (found by its label), not dictation.
+  const pressed = await harness.evaluate(([t]) => chrome.tabs.sendMessage(t, { type: 'alan:voice' }), [chatTab]);
+  const clicks = await page.evaluate(() => ({ voice: window.voiceClicks || 0, dictated: window.dictated || 0 }));
+  check("ChatGPT's voice button is pressed once, dictation is not", pressed?.result === 'pressed' && clicks.voice === 1 && !clicks.dictated, JSON.stringify({ pressed, clicks }));
   await harness.evaluate(async () => { for (const t of await chrome.tabs.query({})) chrome.tabs.sendMessage(t.id, { type: 'alan:toggle' }).catch(() => {}); });
   await sleep(300);
   check('overlay hides at once (Alt+Shift+A does the same)', (await page.evaluate(() => document.getElementById('alan-chatgpt-overlay').style.display)) === 'none');

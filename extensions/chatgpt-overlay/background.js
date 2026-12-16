@@ -32,6 +32,7 @@ chrome.storage.session.onChanged.addListener((changes) => {
 });
 
 async function setCapture(value, ended) {
+  await chrome.storage.session.remove('voice');                  // belongs to one capture only
   if (value) await chrome.storage.session.set({ capture: value });
   else await chrome.storage.session.remove('capture');
   if (ended !== undefined) await chrome.storage.session.set({ ended });
@@ -66,6 +67,22 @@ async function start(tab) {
   await setCapture({ tab: tab.id, session, since: Date.now() }, '');
   await chrome.action.setBadgeText({ tabId: tab.id, text: 'ON' });
   await tellTab(tab.id, { type: 'alan:show' });
+  await pressVoice(tab.id, session);
+}
+
+/**
+ * Starts ChatGPT Voice by pressing ChatGPT's own voice button on the page (content.js finds it by its
+ * label; no request, no private interface). Kuba asked for this so the launcher needs no click in
+ * ChatGPT. Off with chrome.storage.local `autoVoice: false`. The result says only whether a button was
+ * pressed, never that the voice is running: that is seen only when ChatGPT is heard.
+ */
+async function pressVoice(tabId, session) {
+  const { autoVoice = true } = await chrome.storage.local.get('autoVoice');
+  if (!autoVoice) return;
+  const answer = await chrome.tabs.sendMessage(tabId, { type: 'alan:voice' }).catch(() => null);
+  if (capture?.session !== session) return;                    // disconnected meanwhile
+  await chrome.storage.session.set({ voice: answer?.result || 'not-found' });
+  announce();
 }
 
 /** Ends the capture and releases everything it held: the stream, the audio context, the offscreen document. */
@@ -167,8 +184,8 @@ function appOrigin(sender) {
 
 async function status() {
   await ready;
-  const { ended = '' } = await chrome.storage.session.get('ended');
-  return { type: 'status', capturing: Boolean(capture), session: capture?.session ?? null, reason: capture ? '' : ended };
+  const { ended = '', voice = '' } = await chrome.storage.session.get(['ended', 'voice']);
+  return { type: 'status', capturing: Boolean(capture), session: capture?.session ?? null, reason: capture ? '' : ended, voice: capture ? voice : '' };
 }
 
 async function announce() {

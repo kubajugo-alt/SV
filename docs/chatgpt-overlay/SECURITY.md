@@ -27,7 +27,9 @@ web-accessible resources only on `https://chatgpt.com/*` and `https://chat.opena
 | `alan:ended` | sender URL is the extension's `offscreen.html`, and its session is the current one |
 | Offscreen `start` / `stop` / `state` | `target:'offscreen'` and sender is this extension |
 | Overlay → page (`postMessage`) | sent only to a ChatGPT origin (`location.ancestorOrigins`); the content script accepts only `event.source === its frame` and three actions |
-| Level on BroadcastChannel | session id equals the current capture of the overlay's own tab; not older than 1 s |
+| Level on BroadcastChannel (offscreen → service worker) | session id equals the current capture; relayed only to the app ports and to overlay ports in the captured tab |
+| Overlay port `alan-overlay` | sender is this extension's `overlay.html` in a tab; it gets only its own tab's capture levels, not older than 1 s |
+| `alan:voice` (service worker → content script) | sent only from `chrome.tabs.sendMessage` right after a capture the user started (icon or ⌥⇧V); the content script presses ChatGPT's own voice button and nothing else, and reads no conversation text. Off with `autoVoice: false` |
 | App port | origin listed in the manifest **and** in `APP_HOSTS`, port name `alan-app`; only `disconnect` is acted upon |
 
 ## 3. Bridge to the app

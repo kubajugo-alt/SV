@@ -4,9 +4,10 @@
 # 1. Starts the local server (serve.py --engine none: no models, no paid services), unless it already runs.
 # 2. Opens your Alan Sanches ChatGPT Project in a Chrome window. The address is asked once and kept in
 #    ~/.alan-chatgpt-url on this Mac only (never in the repository).
-# 3. Waits while you click Alan's icon on that tab (Chrome allows audio capture only after a click by
-#    you; no script can do it) and start ChatGPT Voice.
-# 4. Opens Alan's room in a second window and switches it to full screen.
+# 3. Presses Alan Bridge's shortcut (⌥⇧V) in that window, as you would: Chrome lets an extension capture
+#    a tab's audio only after the user clicks its icon or presses its shortcut. The bridge then presses
+#    ChatGPT's own voice button. If macOS does not let Terminal press keys, it asks you to do it.
+# 4. Opens Alan's room as an app window (no tabs, no address bar) and switches it to full screen.
 #
 # Closing this Terminal window stops the server it started. The server's log (to check that no
 # /chat, /tts or /stt is ever requested) is in ~/Library/Logs/alan-chatgpt-serve.log.
@@ -54,32 +55,35 @@ if [[ "$CHAT" != https://chatgpt.com/* ]]; then
   fi
 fi
 
-# ── 3. ChatGPT window, then the user's click ──────────────────────────────────────────────
+# ── 3. ChatGPT window, capture and ChatGPT Voice ────────────────────────────────────────────
 osascript - "$CHAT" <<'APPLESCRIPT' >/dev/null
 on run argv
   tell application "Google Chrome"
     activate
     set w to make new window
     set URL of active tab of w to item 1 of argv
+    repeat 60 times
+      if not (loading of active tab of w) then exit repeat
+      delay 0.5
+    end repeat
   end tell
 end run
 APPLESCRIPT
+sleep 3   # ChatGPT draws its controls after the page has loaded
 
-say_box "W oknie ChatGPT:\n\n1. Kliknij ikonę Alana na pasku Chrome (albo puzzel → Alan Bridge).\n2. Włącz rozmowę głosową.\n\nPotem kliknij OK, a pokój Alana otworzy się na pełnym ekranie." || exit 0
+# ⌥⇧V = Alan Bridge's shortcut (chrome://extensions/shortcuts): starts the capture, then ChatGPT Voice.
+if osascript -e 'tell application "Google Chrome" to activate' -e 'delay 0.3' \
+     -e 'tell application "System Events" to key code 9 using {option down, shift down}' >/dev/null 2>&1; then
+  sleep 4
+else
+  say_box "macOS nie pozwala Terminalowi naciskać klawiszy (Ustawienia systemowe → Prywatność i ochrona → Dostępność → Terminal).\n\nNa razie zrób to sam: w oknie ChatGPT naciśnij ⌥⇧V (albo kliknij ikonę Alana). Potem OK." || exit 0
+fi
 
-# ── 4. Alan's room, full screen ───────────────────────────────────────────────────────────
-osascript - "$APP" <<'APPLESCRIPT' >/dev/null
-on run argv
-  tell application "Google Chrome"
-    activate
-    set w to make new window
-    set URL of active tab of w to item 1 of argv
-  end tell
-end run
-APPLESCRIPT
-sleep 2
+# ── 4. Alan's room: an app window (no tabs, no address bar), full screen ─────────────────────
+open -na "Google Chrome" --args --app="$APP"
+sleep 3
 if ! osascript -e 'tell application "System Events" to tell process "Google Chrome" to set value of attribute "AXFullScreen" of front window to true' >/dev/null 2>&1; then
-  say_box "Nie mogę sam włączyć pełnego ekranu (macOS nie dał Terminalowi uprawnienia Dostępność).\n\nNaciśnij ⌃⌘F w oknie Alana. Albo: Ustawienia systemowe → Prywatność i ochrona → Dostępność → włącz Terminal, i uruchom ten plik jeszcze raz."
+  say_box "Nie mogę sam włączyć pełnego ekranu (macOS nie dał Terminalowi uprawnienia Dostępność).\n\nNaciśnij ⌃⌘F w oknie Alana."
 fi
 
 if [ -n "$SERVER" ]; then

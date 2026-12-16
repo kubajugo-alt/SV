@@ -39,7 +39,12 @@ Arbor); the results below are what Kuba reported. This session cannot see or dri
   e → C, i/y → B or C, o/u → E/F, s/sz/t → B, f/w → G, closing after a loud sound → A. Unit test on
   synthetic vowels and hiss: PASS. This is an **approximation from the spectrum, not phoneme
   recognition**, and it is not demonstrated on ChatGPT's real voice yet.
-- Bridge and app end-to-end: **27/27** (was 25). `npm test` 43/43; voice-gate unit tests 4/4; Python OK.
+- **Launcher and automatic start** (Kuba's request: real full screen, no click in ChatGPT): the bridge
+  has a shortcut (⌥⇧V) the launcher presses; on capture it presses ChatGPT's own voice button, found by
+  its label. e2e on a stand-in page: the voice button is pressed once and the dictation button is not
+  (PASS). On the real chatgpt.com: **not yet tested**; the label match and whether ChatGPT plays audio
+  after a script's click (autoplay rules) are unverified.
+- Bridge and app end-to-end: **28/28** (was 25). `npm test` 43/43; voice-gate unit tests 4/4; Python OK.
 
 ## 2026-12-16 — Alan 2.0, Phase 1A and first integration step
 

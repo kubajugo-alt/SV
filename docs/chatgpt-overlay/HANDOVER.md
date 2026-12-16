@@ -62,12 +62,16 @@ Nothing is merged into `main` and nothing is deployed. The phase-one prototype i
 - PARTIAL, then changed (not re-tested live): in the app window the mouth opened only a little and in
   one shape. Now: automatic gain, and shapes chosen from four frequency bands (Rhubarb's letters,
   estimated live). Approximate, **not** phoneme-accurate, not yet shown on ChatGPT's real voice.
-- Not yet tested: playback quality, interruption, mute, fullscreen, hide, disconnect, reload, second
+- Added at Kuba's request: a macOS launcher (`Alan ChatGPT.command`) and an automatic start. On a
+  capture, the content script presses ChatGPT's own voice button, found by its label. That is
+  the one place the extension acts on ChatGPT's page, and it depends on ChatGPT's labels; it
+  reports only "pressed", "already on" or "not found", never that voice is running.
+- Not yet tested: the automatic start on the real site, playback quality, interruption, mute, fullscreen, hide, disconnect, reload, second
   tab, restart, the server log check for paid calls.
 
 ## Test results (TEST-RESULTS.md)
 
-- Bridge and app end-to-end: **27/27** (adds the overlay inside the ChatGPT page's frame, and mouth shapes). Covers sessions, other tab, stale levels, disconnect,
+- Bridge and app end-to-end: **28/28** (adds the overlay inside the ChatGPT page's frame, mouth shapes, and the voice-button press). Covers sessions, other tab, stale levels, disconnect,
   reconciliation, overlay and free strip, the app in ChatGPT Mode fed by the bridge (served by the real
   `serve.py --engine none`), X disconnect, no `/chat` `/tts` `/stt` requests, the usual mode
   unchanged, and no outside requests.

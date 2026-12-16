@@ -11,6 +11,7 @@ const LABEL = {
   none: 'BRAK ALAN BRIDGE',
   waiting: 'KLIKNIJ IKONĘ ALANA NA CHATGPT',
   capturing: 'SŁUCHAM CHATGPT',
+  manual: 'WŁĄCZ GŁOS W CHATGPT',      // the bridge found no voice button to press
 };
 
 export function startChatGPT(config) {
@@ -28,7 +29,7 @@ export function startChatGPT(config) {
       retry = 1000;
       if (m?.type === 'status') {
         if (m.session !== session) { session = m.session; receiver.reset(); }
-        show(m.capturing ? 'capturing' : 'waiting');
+        show(!m.capturing ? 'waiting' : m.voice === 'not-found' ? 'manual' : 'capturing');
       }
       if (m?.type === 'level' && session) receiver.level(m);
     });
