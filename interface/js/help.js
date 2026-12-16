@@ -11,6 +11,13 @@ const KEYS = [
   ['O', 'oczy: kamera laptopa, Alan poznaje, kto przyszedł (nic nie wychodzi z przeglądarki)'],
   ['S', 'studio: czarny ekran i cisza'],
 ];
+// ChatGPT Mode (?engine=chatgpt): ChatGPT holds the conversation, so Alan's own talking keys do not apply.
+const CHATGPT = [
+  ['X', 'rozłącz dźwięk ChatGPT od Alana (rozmowa w ChatGPT trwa dalej)'],
+  ['P', 'zmień rozmówcę'],
+  ['O', 'oczy: kamera laptopa (nic nie wychodzi z przeglądarki)'],
+  ['S', 'studio: czarny ekran i cisza'],
+];
 const CLOUD = [
   ['U', 'co Alan wie o domownikach'],
   ['K', 'adres kalendarza Alana'],
@@ -27,7 +34,7 @@ export function startHelp(config) {
     if (open || (e.key !== '?' && e.code !== 'KeyH')) return;
     open = overlay('<label>KLAWISZE</label><dl class="keys"></dl><p><button type="button">ZAMKNIJ</button></p>');
     const list = open.querySelector('.keys');
-    for (const [key, what] of [...KEYS, ...(config.cloud ? CLOUD : [])]) {
+    for (const [key, what] of [...(config.engine === 'chatgpt' ? CHATGPT : KEYS), ...(config.cloud ? CLOUD : [])]) {
       const dt = document.createElement('dt'); dt.textContent = key;
       const dd = document.createElement('dd'); dd.textContent = what;
       list.append(dt, dd);

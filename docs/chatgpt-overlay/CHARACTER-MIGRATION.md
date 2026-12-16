@@ -15,7 +15,7 @@ is rewritten or invented: files are copied section by section from the sources.
 | Anniversaries from his past (`netlify/lib/life.mts`) | repository (code) | yes | category 2 |
 | Household description (key U in the app) | Netlify Blobs `household` | **no** | category 4 (private), via backup |
 | Alan's notes on each person | Netlify Blobs `talk/<person>` | **no** | category 5, via backup |
-| Facts remembered on request, lists, favourites, music, place notes | Netlify Blobs `own` | **no** | category 5, via backup |
+| Facts and notes remembered on request, favourites, music, place notes (also lists and reminders, not exported) | Netlify Blobs `own` | **no** | category 5, via backup |
 | His journal of moments with each person | Netlify Blobs `bond/<person>` | **no** | category 5, via backup |
 | "Kim się staje" (who he is becoming) | Netlify Blobs `self` | **no** | category 5, via backup |
 | His own hours, book, mood | Netlify Blobs `life` | **no** | category 5, via backup |
@@ -25,6 +25,11 @@ is rewritten or invented: files are copied section by section from the sources.
 
 Exporting the repository is **not** exporting Alan's accumulated memory: everything marked "no" above
 exists only in the app's runtime storage.
+
+Local Mode (`serve.py` on the Mac) keeps a **separate** memory in `data/alan.db` (SQLite: turns,
+summary notes, facts, jottings, lists, reminders), never synchronised with the cloud and not covered by the
+cloud backup or this converter. If Local was used for real conversations, its memories need their
+own export (not built; ROADMAP Phase 4).
 
 ## 2. The six categories
 
@@ -71,19 +76,38 @@ the last conversation, his mood, his journal, travel clocks; see `netlify/lib/mi
 No new endpoint was added: the backup window already gives the household a password-protected,
 readable export. Nothing private is committed, uploaded or sent by these scripts.
 
-## 4. Points for ChatGPT's adaptation (decisions, not done here)
+**Validation against the real backup format (Alan 2.0).** The converter had only been run on a
+hand-made file. `netlify/tests/chatgpt-export.test.mts` now writes made-up memories with the app's own
+writers (`keepMoment`, `setBecoming`, the `own`/`talk`/`log`/`digest`/`life`/`household` shapes from
+`store.mts`, `life.mts`), photographs, seals and opens them with `backup.mts` exactly as the B window's
+readable download does, runs the converter, and checks every kind of memory arrives. This found one
+gap, now fixed: **personal notes** (`own.jottings`, "zanotuj…") were not exported. People who appear
+only in facts or notes are now included too. Reminders, timers and shopping lists are deliberately not
+exported (they are organisation data, not memories). Existing backups stay compatible: the converter
+only reads.
+
+## 4. Public export and privacy (Alan 2.0 review)
+
+The public export copies prompt sections word for word, and the prompt itself is public. A review
+found household-identifying details in `04-household-context.md` and in its source sections of
+`prompts/system.pl.txt` (reported to Kuba privately; not listed here). The export was not regenerated
+or changed on this branch. Kuba decides whether those sections move to the private household store
+(key U) and out of the public export; see SECURITY.md §6.
+
+## 5. Points for ChatGPT's adaptation (decisions, not done here)
 
 - **Being an AI.** The current canon (opening paragraph) says Alan sees himself as a person and does
-  not call himself a program; the one exception is a stranger asking sincerely. The brief asks that
-  ChatGPT stay transparent about being an AI when directly asked. The export keeps the canon text
-  unchanged; how to reconcile the two in the Project's instructions is for Kuba and ChatGPT to decide.
+  not call himself a program; the one exception is a stranger asking sincerely. Kuba's Alan 2.0 brief
+  says the character should remain transparent about being an AI when directly asked. The export
+  keeps the canon text unchanged (no silent canon change); the ChatGPT Project's instructions should
+  add that transparency on top of it.
 - **Language.** All sources are in Polish; Alan answers in Polish unless spoken to in English.
 - **Length and style.** The app's instructions assume spoken replies of one to three sentences
   without lists; that suits ChatGPT Voice as well.
 - **Size.** `03-memories.md` is ~130 KB; suitable as a Project knowledge file rather than inline
   instructions.
 
-## 5. Voice: what can and cannot be preserved
+## 6. Voice: what can and cannot be preserved
 
 - **Not preserved:** Alan's voice itself (ElevenLabs "Roger" with the app's settings). ChatGPT Voice
   speaks with ChatGPT's own voices; no cloning or substitution is attempted.

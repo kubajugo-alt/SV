@@ -1,64 +1,86 @@
-# ChatGPT Voice overlay — test results (phase one)
+# Alan 2.0 — test results
 
-Date: 2026-12-16. Branch `feature/chatgpt-avatar-overlay`.
+Branch `feature/chatgpt-avatar-overlay`. Newest first; earlier results are kept below.
 
-## Environment, and what it could not do
+## Environment, and what it cannot do
 
 - Linux container, Playwright's Chromium in headless mode, no GPU, **no audio output device**.
 - **No access to chatgpt.com** (network policy of the test environment) and no ChatGPT account.
-- Tab capture (`chrome.tabCapture`) needs a click on the extension icon, which automation cannot do.
+- Tab capture needs a click on the extension icon, which automation cannot do.
+- No Home Assistant, Samsung TV, Netlify deployment or macOS.
 
-So **ChatGPT Voice itself, real tab capture, audible playback through speakers and real output
-latency were not tested.** Everything below "Automated" was tested; everything in "Not tested"
-needs the manual procedure in INSTALLATION.md.
+So **ChatGPT Voice itself, real tab capture, audible playback through speakers, real output latency,
+Home Assistant and the TV were not tested.** The manual procedure is in INSTALLATION.md §4.
 
-## Automated
+## 2026-12-16 — Alan 2.0, Phase 1A and first integration step
 
-Run: `node scripts/build-chatgpt-overlay.mjs && node extensions/chatgpt-overlay/test/e2e.cjs`
-(a synthetic "voice" — a 140 Hz sawtooth, 6 bursts of 600 ms with 600 ms pauses — goes through
-`offscreen.js`'s own `listen()`, i.e. the same playback and analysis code tab capture feeds).
+Run: `node scripts/build-chatgpt-overlay.mjs && node extensions/chatgpt-overlay/test/e2e.cjs`.
+A synthetic voice (140 Hz sawtooth, 600 ms on / 600 ms off) goes through `offscreen.js`'s own
+`listen()`; the harness writes the capture state the service worker would write. The app part runs
+the real app from `serve.py --engine none` (no models) at `http://127.0.0.1:8897/?engine=chatgpt`.
 
 | Check | Result |
 |---|---|
-| Extension loads (MV3 service worker running) | PASS |
-| Overlay says "not capturing" when no audio comes | PASS |
+| Extension loads with its fixed id `ongfmnfkkfmbgljnjimomcoamjfpmkko` | PASS |
+| Overlay shows "not capturing" when no capture runs | PASS |
 | Every burst detected as speaking | PASS, 6/6 |
-| Mouth opens after the sound starts | PASS, 102–125 ms* |
-| Mouth closes after the sound stops | PASS, 329–358 ms* |
-| No speaking in the silences between bursts | PASS, 0 samples |
-| Alan's mouth picture changes while he speaks | PASS (screenshot comparison; open mouth with teeth visible at a fixed loud level) |
+| Mouth opens after the sound starts (upper bound*) | PASS, 106–143 ms |
+| Mouth closes after the sound stops (upper bound*) | PASS, 330–369 ms |
+| No speaking in the silences | PASS, 0 samples |
+| Mouth picture changes while speaking | PASS |
+| **An overlay in another tab ignores this capture** | PASS |
+| Overlay states that the voice is connected | PASS |
+| **Levels from another capture session are ignored** | PASS |
+| **Levels older than a second are ignored** | PASS |
 | Capture ends → overlay says so, mouth closes | PASS |
-| Overlay appears over a stand-in ChatGPT page, bottom strip left free | PASS (served locally; the real site was not contacted) |
-| Controls in the bottom strip stay clickable (`elementFromPoint` hits them) | PASS |
-| Overlay hides at once (same message as Alt+Shift+A) | PASS |
-| No request leaves the browser | PASS (only `chrome-extension:` and the locally served stand-in page) |
-| No script errors | PASS |
+| **"Rozłącz" ends the capture in the service worker** (not only hides) | PASS |
+| **Stored capture state corrected when no live capture exists** (service-worker reconciliation) | PASS |
+| Overlay over a stand-in ChatGPT page, bottom strip free | PASS |
+| ChatGPT's controls stay clickable under the overlay | PASS |
+| Overlay hides at once (Alt+Shift+A path) | PASS |
+| **App in ChatGPT Mode connects to the bridge, shows capture off** | PASS |
+| **App shows "SŁUCHAM CHATGPT" during capture** | PASS |
+| **Alan in the app speaks with each of 4 bursts and stops between them** | PASS (4 stretches) |
+| **X in the app ends the capture** | PASS |
+| **App in ChatGPT Mode sends no request to `/chat`, `/tts`, `/stt`** | PASS |
+| **App without `?engine=chatgpt` keeps its usual mode** | PASS |
+| No request leaves the computer | PASS |
+| No script errors (extension pages and app) | PASS |
 
-\* Measured by polling the overlay every ~20 ms plus the time of each poll (~20–50 ms), and the
-synthetic stream passes through a second AudioContext that real tab capture does not: these are
-upper bounds for the pipeline, not the latency a person would see. An earlier setting closed the mouth
-only after ~630 ms; it was tightened (hold 220 → 140 ms, faster fall) to ~350 ms.
+**25/25.** \* Polling every ~20–50 ms and an extra AudioContext in the harness: upper bounds, not the
+latency a person would see.
 
-Unit tests (`node --test extensions/chatgpt-overlay/test/*.test.mjs`, also part of `npm test`):
-loudness scaling matches the app's; the gate ignores hum and a single loud frame, opens on voice,
-stays open across a 120 ms syllable gap, closes after a real pause. PASS (2/2).
+A defect found and fixed during this run: in the app, the status line and `data-alan` stayed on
+"speaking" between bursts because the end of speaking did not notify the store (the mouth itself was
+correct, since the engine reads the deadline every frame). `voiceReceiver` now notifies once speaking
+has ended; the check was tightened to count speaking stretches.
 
-The app's own suite (`npm test`): 42/42 pass, unchanged.
+Other suites:
 
-Static check: no `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon` or API address in the
-extension's code; the only URLs are the manifest's match patterns for chatgpt.com.
+| Suite | Result |
+|---|---|
+| `npm test` (Netlify functions + new export test) | 43/43 PASS (was 42; +1 `chatgpt-export.test.mts`) |
+| Overlay unit tests (`voicegate.js`) | 2/2 PASS |
+| Python (`python3 -m unittest discover -s tests`) | 96 run, OK (8 skipped) |
+| `node --check` on all changed JS | OK |
+| Backup → ChatGPT export, real backup format (`photograph` → `seal` → `open`, made-up data) | PASS; found and fixed: personal notes (`own.jottings`) were not exported |
 
-Export scripts: `scripts/export-chatgpt-project.mjs` produced the five public files and fails if a
-prompt section is left unsorted; `scripts/chatgpt-memory-from-backup.mjs` was run on a made-up
-backup (no real data) and wrote the private files outside the repository; `private/` is git-ignored.
+Not run here: CI on the push (GitHub Actions runs `npm test` for PRs to `main`).
 
-## Not tested (manual, see INSTALLATION.md §4)
+### Still not tested (manual, INSTALLATION.md §4)
 
-1. Real `tabCapture` on a ChatGPT tab after clicking the icon.
-2. ChatGPT Voice audio staying audible while captured (playback through the offscreen document).
-3. Mouth movement on ChatGPT's real voice; perceived latency with real speakers or headphones.
-4. Interrupting ChatGPT by speaking: the mouth should close when ChatGPT stops.
-5. Behaviour after reloading the ChatGPT tab, closing it, navigating away, restarting Chrome.
-6. Fullscreen with ChatGPT's real controls; their position relative to the bottom strip.
-7. Google Chrome stable (tested: Playwright's Chromium only); macOS.
-8. Performance on a real laptop (the engine itself ran at 60 fps here in earlier app tests).
+1. Real `tabCapture` on a ChatGPT tab; audible playback; real latency on a Mac.
+2. Mouth with ChatGPT's real voice; interruption; microphone mute.
+3. Reload, navigation, second tab, browser restart with a real capture; service-worker restart with a real capture.
+4. Fullscreen with ChatGPT's real controls; CSP of the real chatgpt.com for the extension iframe.
+5. Configuration B on Google Chrome stable on macOS, on the TV, with Home Assistant.
+6. Netlify-served ChatGPT Mode (not deployed; needs approval).
+7. Resource use over hours.
+
+## 2026-12-16 — phase one (commit `ca426c0`)
+
+13/13 PASS on the same kind of synthetic run: extension loads; "not capturing"; 6/6 bursts;
+onset 102–125 ms; release 329–358 ms; 0 false samples; mouth picture changes; capture-end state;
+overlay on stand-in page with free bottom strip; controls clickable; hides at once; no outside
+request; no script errors. Unit tests 2/2; app suite 42/42. The release had been tightened from
+~630 ms (hold 220 → 140 ms, faster fall).

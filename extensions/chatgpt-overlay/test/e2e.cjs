@@ -1,90 +1,172 @@
-// End-to-end check of the overlay in Chromium, without ChatGPT and without tab capture (which needs a
+// End-to-end check of Alan Bridge in Chromium, without ChatGPT and without tab capture (which needs a
 // click on the extension icon): a synthetic voice goes through offscreen.js's own playback and
-// analysis, and Alan's mouth, the capture-ended state, the overlay on a stand-in ChatGPT page and the
-// absence of any network request are checked.
+// analysis, and the test checks Alan's mouth, capture sessions, stale levels, disconnecting, the
+// service worker's state check, the overlay on a stand-in ChatGPT page, the Alan app in ChatGPT Mode
+// (served by serve.py with no models) and the absence of any outside request.
 //   node scripts/build-chatgpt-overlay.mjs && node extensions/chatgpt-overlay/test/e2e.cjs
-// Needs Playwright with Chromium (npx playwright install chromium).
+// Needs Playwright with Chromium (npx playwright install chromium) and python3 for the app part.
 const { chromium } = require('playwright');
+const { spawn } = require('node:child_process');
 const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
 
 const EXT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(EXT, '..', '..');
+const PINNED_ID = 'ongfmnfkkfmbgljnjimomcoamjfpmkko';
+const APP_PORT = 8897;
+const APP = `http://127.0.0.1:${APP_PORT}`;
 const results = [];
-const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`); };
+const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function sample(page, ms, read) {
+  const out = [];
+  const start = Date.now();
+  while (Date.now() - start < ms) { out.push(await page.evaluate(read)); await sleep(20); }
+  return out;
+}
+const overlayState = () => ({ at: performance.timeOrigin + performance.now(), level: window.__alan.signal.level, speaking: performance.now() < window.__alan.store.get().speakingUntil });
 
 (async () => {
-  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'alan-overlay-'));
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'alan-bridge-'));
   const ctx = await chromium.launchPersistentContext(profile, {
     headless: true, channel: 'chromium', viewport: { width: 1280, height: 800 },
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--autoplay-policy=no-user-gesture-required'],
   });
   const external = [];
-  ctx.on('request', (r) => { if (!/^(chrome-extension|data|blob):/.test(r.url()) && !r.url().startsWith('https://chatgpt.com/')) external.push(r.url()); });
+  const appPaths = [];
+  ctx.on('request', (r) => {
+    const url = r.url();
+    if (url.startsWith(APP)) { appPaths.push(new URL(url).pathname); return; }
+    if (!/^(chrome-extension|data|blob):/.test(url) && !url.startsWith('https://chatgpt.com/')) external.push(url);
+  });
   // The stand-in ChatGPT page is served by the test itself; the real site is never contacted.
   await ctx.route('https://chatgpt.com/**', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8',
     body: '<!doctype html><meta charset="utf-8"><body style="margin:0;background:#212121"><footer style="position:fixed;bottom:0;left:0;right:0;height:100px;display:flex;gap:20px;align-items:center;justify-content:center"><button id="mic">mic</button><button id="end">end voice</button></footer></body>' }));
   let [worker] = ctx.serviceWorkers();
   if (!worker) worker = await ctx.waitForEvent('serviceworker', { timeout: 15000 });
   const id = new URL(worker.url()).host;
-  check('extension loads (Manifest V3 service worker running)', Boolean(id));
+  check('extension loads with its fixed id (the app connects to it by this id)', id === PINNED_ID, id);
 
-  const overlay = await ctx.newPage();
   const errors = [];
-  overlay.on('pageerror', (e) => errors.push(e.message));
-  await overlay.goto(`chrome-extension://${id}/overlay.html`);
-  await overlay.waitForTimeout(2500);
-  check('overlay shows "not capturing" when no audio comes', /nie jest przechwytywany/.test(await overlay.textContent('#state')));
+  const open = async (url) => { const p = await ctx.newPage(); p.on('pageerror', (e) => errors.push(`${url}: ${e.message}`)); await p.goto(url); return p; };
+  const a = await open(`chrome-extension://${id}/overlay.html`);
+  const b = await open(`chrome-extension://${id}/overlay.html`);
+  const harness = await open(`chrome-extension://${id}/test/harness.html`);
+  await sleep(1500);
+  const tabA = await a.evaluate(() => window.__alan.tab());
+  check('overlay shows "not capturing" when no capture runs', /nie jest przechwytywany/.test(await a.textContent('#state')));
   const mouth = { x: 580, y: 190, width: 120, height: 100 };
-  const rest = await overlay.screenshot({ clip: mouth });
+  const rest = await a.screenshot({ clip: mouth });
 
-  const harness = await ctx.newPage();
-  harness.on('pageerror', (e) => errors.push(e.message));
-  await harness.goto(`chrome-extension://${id}/test/harness.html`);
-  await harness.evaluate(() => window.run(6));
-  const samples = [];
-  let open = null;
-  const start = Date.now();
-  while (Date.now() - start < 8000) {
-    const s = await overlay.evaluate(() => ({ at: performance.timeOrigin + performance.now(), level: window.__alan.signal.level, speaking: performance.now() < window.__alan.store.get().speakingUntil }));
-    samples.push(s);
-    if (!open && s.speaking && s.level > 0.3) open = await overlay.screenshot({ clip: mouth });
-    await overlay.waitForTimeout(20);
+  // 1. A capture of tab A: A's Alan speaks with the voice, B's (another ChatGPT tab) stays still.
+  await harness.evaluate(([t]) => window.run(6, t, 's1'), [tabA]);
+  let opened = null;
+  const samplesA = [];
+  const samplesB = [];
+  const t0 = Date.now();
+  while (Date.now() - t0 < 8000) {
+    const s = await a.evaluate(overlayState);
+    samplesA.push(s);
+    samplesB.push(await b.evaluate(overlayState));
+    if (!opened && s.speaking && s.level > 0.3) opened = await a.screenshot({ clip: mouth });
+    await sleep(15);
   }
   const onsets = await harness.evaluate(() => window.onsets);
-  const latency = [], release = [];
+  const latency = [];
+  const release = [];
   for (const on of onsets) {
-    const first = samples.find((s) => s.at >= on && s.speaking);
+    const first = samplesA.find((s) => s.at >= on && s.speaking);
     if (first) latency.push(Math.round(first.at - on));
-    const quiet = samples.find((s) => s.at >= on + 600 && !s.speaking);
+    const quiet = samplesA.find((s) => s.at >= on + 600 && !s.speaking);
     if (quiet) release.push(Math.round(quiet.at - on - 600));
   }
   check('every burst of synthetic voice is detected as speaking', latency.length === onsets.length, `${latency.length}/${onsets.length}`);
-  check('mouth opens within 250 ms of the sound (measured with ~20-50 ms polling)', latency.every((l) => l < 250), `${JSON.stringify(latency)} ms`);
-  check('mouth closes within 500 ms after the sound stops', release.every((r) => r < 500), `${JSON.stringify(release)} ms`);
-  const falseOpen = samples.filter((s) => onsets.some((on) => s.at > on + 1100 && s.at < on + 1200) && s.speaking).length;
+  check('mouth opens within 250 ms of the sound (measured with ~20-50 ms polling)', latency.length > 0 && latency.every((l) => l < 250), `${JSON.stringify(latency)} ms`);
+  check('mouth closes within 500 ms after the sound stops', release.length > 0 && release.every((r) => r < 500), `${JSON.stringify(release)} ms`);
+  const falseOpen = samplesA.filter((s) => onsets.some((on) => s.at > on + 1100 && s.at < on + 1200) && s.speaking).length;
   check('no speaking in the silences between bursts', falseOpen === 0, `${falseOpen} samples`);
-  check('Alan\'s mouth picture changes while he speaks', Boolean(open) && Buffer.compare(rest, open) !== 0);
+  check("Alan's mouth picture changes while he speaks", Boolean(opened) && Buffer.compare(rest, opened) !== 0);
+  check('an overlay in another tab ignores this capture', samplesB.every((s) => !s.speaking && s.level === 0));
+  check('overlay states that the voice is connected', /Słucham ChatGPT|czekam na głos/.test(await a.textContent('#state')));
 
+  // 2. Levels that are not this capture's, or are stale, never move the mouth.
+  await sleep(1500);
+  await harness.evaluate(() => window.foreign('another-session'));
+  const afterForeign = await sample(a, 300, overlayState);
+  check('levels from another capture session are ignored', afterForeign.every((s) => !s.speaking));
+  await harness.evaluate(() => window.foreign('s1', 5000));
+  const afterStale = await sample(a, 300, overlayState);
+  check('levels older than a second are ignored', afterStale.every((s) => !s.speaking));
+
+  // 3. Capture ends.
   await harness.evaluate(() => window.stopAll());
-  await overlay.waitForTimeout(500);
+  await sleep(500);
   check('when capture ends the overlay says so and the mouth closes',
-    /nie jest przechwytywany/.test(await overlay.textContent('#state')) && (await overlay.evaluate(() => window.__alan.signal.level)) === 0);
+    /nie jest przechwytywany/.test(await a.textContent('#state')) && (await a.evaluate(() => window.__alan.signal.level)) === 0);
 
-  const page = await ctx.newPage();
-  await page.goto('https://chatgpt.com/');
-  await page.waitForTimeout(800);
+  // 4. "Rozłącz" in the overlay ends the capture in the service worker (not just hides Alan).
+  await harness.evaluate(([t]) => chrome.storage.session.set({ capture: { tab: t, session: 's2', since: Date.now() } }), [tabA]);
+  await sleep(300);
+  await a.click('#disconnect');
+  await sleep(800);
+  const afterDisconnect = await harness.evaluate(() => chrome.storage.session.get(['capture', 'ended']));
+  check('"Rozłącz" ends the capture in the service worker', !afterDisconnect.capture && /disconnected by you/.test(afterDisconnect.ended || ''), afterDisconnect.ended);
+
+  // 5. A stored capture with no live offscreen document is cleared when a ChatGPT page says hello.
+  await harness.evaluate(([t]) => chrome.storage.session.set({ capture: { tab: t, session: 's3', since: Date.now() } }), [tabA]);
+  const page = await open('https://chatgpt.com/');
+  await sleep(1500);
+  const afterCheck = await harness.evaluate(() => chrome.storage.session.get(['capture', 'ended']));
+  check("stored capture state is corrected when Chrome holds no such capture", !afterCheck.capture && /no longer running/.test(afterCheck.ended || ''), afterCheck.ended);
+
+  // 6. The overlay on the (stand-in) ChatGPT page.
   await harness.evaluate(async () => { for (const t of await chrome.tabs.query({})) chrome.tabs.sendMessage(t.id, { type: 'alan:show' }).catch(() => {}); });
-  await page.waitForTimeout(2000);
+  await sleep(2000);
   const shown = await page.evaluate(() => { const f = document.getElementById('alan-chatgpt-overlay'); return f && f.style.display === 'block' && f.getBoundingClientRect().height < innerHeight; });
   check('overlay appears over the ChatGPT page, leaving the bottom strip free', Boolean(shown));
-  const reachable = await page.evaluate(() => ['mic', 'end'].every((id) => { const b = document.getElementById(id); const r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; }));
+  const reachable = await page.evaluate(() => ['mic', 'end'].every((n) => { const el = document.getElementById(n); const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el; }));
   check("ChatGPT's own controls stay clickable under the overlay", reachable);
   await harness.evaluate(async () => { for (const t of await chrome.tabs.query({})) chrome.tabs.sendMessage(t.id, { type: 'alan:toggle' }).catch(() => {}); });
-  await page.waitForTimeout(300);
+  await sleep(300);
   check('overlay hides at once (Alt+Shift+A does the same)', (await page.evaluate(() => document.getElementById('alan-chatgpt-overlay').style.display)) === 'none');
 
-  check('no request leaves the browser (no API of any kind)', external.length === 0, external.slice(0, 3).join(', '));
+  // 7. The Alan app itself in ChatGPT Mode, served by the local server with no models.
+  const server = spawn('python3', [path.join(ROOT, 'serve.py'), '--engine', 'none', '--port', String(APP_PORT)], { cwd: ROOT, stdio: 'ignore' });
+  let app = null;
+  for (let i = 0; i < 30 && !app; i++) {
+    await sleep(300);
+    try { const res = await fetch(`${APP}/`); if (res.ok) app = true; } catch { /* not yet */ }
+  }
+  if (!app) {
+    check('Alan app (serve.py) starts for the ChatGPT Mode checks', false, 'python3 serve.py did not answer');
+  } else {
+    const appPage = await open(`${APP}/?engine=chatgpt&boot=0`);
+    await sleep(2500);
+    const vitals = () => appPage.evaluate(() => document.getElementById('vitals')?.textContent || '');
+    check('app in ChatGPT Mode connects to the bridge and says capture is off', /KLIKNIJ IKONĘ ALANA/.test(await vitals()), await vitals());
+    await harness.evaluate(([t]) => window.run(4, t, 's4'), [tabA]);
+    await sleep(400);
+    const states = await sample(appPage, 5000, () => document.body.dataset.alan);
+    check('app shows "listening to ChatGPT" while a capture runs', /SŁUCHAM CHATGPT/.test(await vitals()));
+    const speaking = states.filter((s) => s === 'speaking').length;
+    const stretches = states.filter((s, i) => s === 'speaking' && states[i - 1] !== 'speaking').length;
+    check("Alan in the app speaks with each of ChatGPT's 4 bursts and stops between them", stretches === 4 && states.at(-1) !== 'speaking', `${stretches} speaking stretches, ${speaking}/${states.length} samples`);
+    await appPage.keyboard.press('KeyX');
+    await sleep(800);
+    const afterApp = await harness.evaluate(() => chrome.storage.session.get(['capture', 'ended']));
+    check('X in the app ends the capture', !afterApp.capture && /Alan app/.test(afterApp.ended || ''), afterApp.ended);
+    await harness.evaluate(() => window.session?.end());
+    const paid = appPaths.filter((p) => /^\/(chat|tts|stt)\b/.test(p));
+    check('app in ChatGPT Mode asks its server for no conversation, voice or hearing', paid.length === 0, paid.join(', '));
+    const plain = await open(`${APP}/?boot=0`);
+    await sleep(1500);
+    check('app without ?engine=chatgpt keeps its usual mode', !/KLIKNIJ IKONĘ|SŁUCHAM CHATGPT|BRAK ALAN BRIDGE/.test(await plain.evaluate(() => document.getElementById('vitals')?.textContent || '')));
+  }
+  server.kill();
+
+  check('no request leaves the computer (no API of any kind)', external.length === 0, external.slice(0, 3).join(', '));
   check('no script errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
   fs.rmSync(profile, { recursive: true, force: true });

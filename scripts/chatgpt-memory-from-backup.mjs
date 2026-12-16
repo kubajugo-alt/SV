@@ -14,7 +14,10 @@ const e = snap.entries ?? {};
 if (!snap.entries) { console.error("This is not a readable backup (no \"entries\"): download it with \"CZYTELNY JSON\" in the B window."); process.exit(2); }
 mkdirSync(out, { recursive: true });
 
-const people = [...new Set(Object.keys(e).filter((k) => /^(talk|bond|digest|log)\//.test(k)).map((k) => k.split("/")[1]))].sort();
+const people = [...new Set([
+  ...Object.keys(e).filter((k) => /^(talk|bond|digest|log)\//.test(k)).map((k) => k.split("/")[1]),
+  ...Object.keys(e.own?.facts ?? {}), ...Object.keys(e.own?.jottings ?? {}),
+])].sort();
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const day = (iso) => String(iso ?? "").slice(0, 10);
 const lines = [];
@@ -28,6 +31,8 @@ for (const p of people) {
   if (talk?.notes) add("### Notatki Alana z rozmów", "", talk.notes.trim(), "");
   const facts = e.own?.facts?.[p];
   if (facts?.length) add("### Zapamiętane na prośbę", "", ...facts.map((f) => `- ${f}`), "");
+  const jottings = e.own?.jottings?.[p];
+  if (jottings?.length) add("### Notatki zapisane na prośbę", "", ...jottings.map((j) => `- ${day(j.at)}: ${j.text}`), "");
   const bond = e[`bond/${p}`]?.moments;
   if (bond?.length) add("### Dziennik Alana o tej osobie", "", ...bond.map((m) => `- ${day(m.at)}: ${m.text}`), "");
   const digest = e[`digest/${p}`];

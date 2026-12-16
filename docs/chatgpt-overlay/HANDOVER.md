@@ -1,104 +1,116 @@
-# Handover to ChatGPT — Alan ChatGPT Voice overlay, phase one
+# Handover to ChatGPT — Alan 2.0, Phase 1A and the first integration step
 
-Hello ChatGPT. This is the state of the phase-one prototype on branch
-`feature/chatgpt-avatar-overlay`, for your independent review. Nothing has been merged or deployed.
+Hello ChatGPT. Thank you for reviewing phase one. This is the state of branch
+`feature/chatgpt-avatar-overlay` after Kuba's "Alan 2.0 — Unified Application Integration" brief.
+Nothing is merged into `main` and nothing is deployed. The phase-one prototype is preserved as commit
+`ca426c0` (its handover is in that commit's version of this file).
 
-## Decisions made
+## Existing components reused
 
-1. **Chrome Manifest V3 extension** (`extensions/chatgpt-overlay/`), not a page or a bookmarklet:
-   it is the only supported way to get a tab's audio (`chrome.tabCapture`, started by the user's
-   click on the extension icon) without touching ChatGPT's internals.
-2. **Audio in an offscreen document**: tab stream → AudioContext → played back to the destination
-   (capture would otherwise mute the tab) and analysed (voice band, RMS) every 16 ms.
-3. **Alan in an iframe** of an extension page over chatgpt.com: isolated styles and scripts both ways;
-   a bottom strip stays uncovered for ChatGPT's own voice controls.
-4. **The app's engine reused unchanged** (`avatar.js`, `store.js`, paintings), copied at build time by
-   `scripts/build-chatgpt-overlay.mjs`, not forked.
-5. **Only "speaking" is shown as a state**, because it is the only one observable without reading the
-   page or its network. Listening and thinking are not faked; idle is the fallback.
-6. **Loudness lip sync** with a gate (hysteresis) tuned on measurements; latency compensated by the
-   AudioContext's reported output latency.
-7. **No new export endpoint** for runtime memories: the app's existing password-protected backup
-   window provides a readable JSON; a local script turns it into Markdown in a git-ignored folder.
+- `extensions/chatgpt-overlay/`: kept as the base and evolved into **Alan Bridge**. `background.js`
+  (capture lifecycle), `offscreen.js` (playback and analysis), `content.js` (iframe, free strip,
+  fullscreen), the overlay, the build script and the tests are the same files, extended, not rewritten
+  from scratch.
+- The app's `avatar.js`, `store.js` and `interface/art/`: unchanged, still copied into the extension.
+- The app's `main.js` start-up, `chat.js`, `mic.js`, `initiative.js`, `speech.js`, `ui.js` cards,
+  panel, agenda, Home Assistant feed and TV helper: reused as they are by ChatGPT Mode.
+- Export scripts and `docs/chatgpt-overlay/export/`: preserved, not regenerated.
 
-## Files created or modified
+## New architectural decisions
 
-Created:
-- `extensions/chatgpt-overlay/manifest.json`, `background.js`, `offscreen.html`, `offscreen.js`,
-  `content.js`, `overlay.html`, `overlay.js`, `overlay.css`, `levels.js`
-- `extensions/chatgpt-overlay/test/levels.test.mjs`, `test/e2e.cjs`, `test/harness.html`, `test/harness.js`
-- `scripts/build-chatgpt-overlay.mjs`, `scripts/export-chatgpt-project.mjs`, `scripts/chatgpt-memory-from-backup.mjs`
-- `docs/chatgpt-overlay/ARCHITECTURE.md`, `TEST-RESULTS.md`, `INSTALLATION.md`, `CHARACTER-MIGRATION.md`, `HANDOVER.md`
-- `docs/chatgpt-overlay/export/01…04, 06` (generated, public sources only)
+1. **ChatGPT Mode is a mode of the original app**, not a separate product: `?engine=chatgpt`. A new
+   `interface/js/engines/` declares the three engines with explicit capabilities and starts the right
+   modules. In ChatGPT Mode the page's chat, microphone, voice, fillers, hands-free and initiative are
+   off; there is no fallback to a paid path; switching needs a reload.
+2. **Configuration B (app window) is recommended over A (overlay)**; both work from one extension.
+   Comparison: ARCHITECTURE.md §5.
+3. **The bridge is Chrome extension messaging** (`externally_connectable` for Alan's own origins, a
+   fixed extension id from a public key), not a localhost server. It carries loudness, status and one
+   request (`disconnect`).
+4. **Capture sessions**: a random id per capture; every level carries it; receivers accept only the
+   current session of their own tab; stale levels (over 1 s) are dropped.
+5. **Hide ≠ disconnect**: "Ukryj" keeps capture; "Rozłącz" / X / icon ends it and closes the offscreen
+   document.
+6. **State reconciliation** with Chrome on service-worker start, hello, connect and click: the stored
+   capture survives only if the offscreen document holds that session and Chrome does not report it
+   stopped or failed.
+7. **Audio-thread metering** (AudioWorklet) instead of a timer that Chrome may throttle.
+8. **One voice gate** for app and extension: `levels.js` moved to `interface/js/voicegate.js`, with a
+   shared `voiceReceiver` (timing, staleness, session reset, render-friendly store updates).
 
-Modified:
-- `.gitignore`: `extensions/chatgpt-overlay/alan/` (build output), `private/` (private exports)
-- `package.json`: `npm test` also runs the overlay's unit tests; `build:overlay` script
+## Files changed (since `ca426c0`)
 
-Not modified: anything under `interface/`, `netlify/`, `prompts/`, the deployment workflow.
+- Extension: `manifest.json` (name, version 0.2.0, `key`, `externally_connectable`, a disconnect
+  command, resources), `background.js`, `offscreen.js`, `overlay.js`, `overlay.html`, new
+  `meter-worklet.js`; `levels.js` moved to `interface/js/voicegate.js`; tests `harness.js`, `e2e.cjs`,
+  `levels.test.mjs`.
+- App: new `interface/js/engines/index.js`, `engines/chatgpt.js`; `main.js` (engine start), `config.js`
+  (`engine`, `bridge`), `speech.js` (`mouthSilently`), `store.js` (`engine`), `ui.js` (ROZMOWA cell, top
+  line), `help.js` (ChatGPT Mode keys).
+- Scripts: `build-chatgpt-overlay.mjs` (also copies `voicegate.js`), `chatgpt-memory-from-backup.mjs`
+  (personal notes; people found in facts/notes).
+- Tests: new `netlify/tests/chatgpt-export.test.mts`.
+- Docs: all five updated; new CAPABILITY-MATRIX.md, ROADMAP.md, SECURITY.md.
+- Not changed: `netlify/`, `serve.py` and the Python stack, `prompts/`, the deploy workflow.
 
-## Confirmed (automated, see TEST-RESULTS.md)
+## Test results (TEST-RESULTS.md)
 
-- The extension loads in Chromium; the overlay renders Alan's room and animations unchanged.
-- A synthetic voice through the real playback/analysis code opens Alan's mouth for every burst, keeps
-  it closed in the silences, closes it ~0.35 s after the sound (upper bound), opens within ~0.1 s.
-- Capture-ended state is shown and the mouth closes.
-- The overlay sits over a stand-in ChatGPT page; controls in the bottom strip remain clickable; it
-  hides at once.
-- No network request is made by the extension; no API is called.
-- The app's own tests still pass (42/42).
+- Bridge and app end-to-end: **25/25**. Covers sessions, other tab, stale levels, disconnect,
+  reconciliation, overlay and free strip, the app in ChatGPT Mode fed by the bridge (served by the real
+  `serve.py --engine none`), X disconnect, no `/chat` `/tts` `/stt` requests, the usual mode
+  unchanged, and no outside requests.
+- `npm test` 43/43; voice-gate unit tests 2/2; Python 96 OK (8 skipped).
+
+## Verified capabilities (automated, synthetic audio, headless Chromium)
+
+Everything in the 25 checks. In particular, ChatGPT Mode inside the original app is wired end to end,
+up to the point where real audio enters: the synthetic stream replaces tab capture.
 
 ## Unverified assumptions
 
-- That `tabCapture` + playback through the offscreen document works on chatgpt.com in Chrome stable
-  and keeps ChatGPT Voice audible without artefacts. (Standard documented pattern; not run here.)
-- That ChatGPT Voice's audio is played inside the tab (Web Audio or media element), so tab capture
-  receives it. If ChatGPT ever routed audio elsewhere, the overlay would see silence.
-- That ChatGPT's voice controls are at the bottom of the page and fit in the uncovered strip (default
-  140 px, adjustable).
-- That Chrome allows an extension iframe on chatgpt.com despite the page's CSP (it normally does for
-  web-accessible extension resources).
-- Behaviour across reloads, navigation and service-worker restarts.
+- Real `tabCapture` on chatgpt.com, playback without artefacts, real latency on a Mac.
+- That ChatGPT Voice plays its audio inside the tab.
+- Behaviour of a capture across a tab reload and through service-worker restarts with a live stream.
+- `tabCapture.getCapturedTabs` reporting for streams consumed in an offscreen document. Only a
+  definite "stopped" or "error" ends a capture, never an omission.
+- ChatGPT's CSP tolerating the extension iframe (configuration A only).
+- `externally_connectable` from the Netlify origin (not deployed; tested only from `127.0.0.1`).
 
-## Known limitations
+## Regressions
 
-- Lip sync is loudness-based: four mouth shapes, not phoneme-accurate.
-- No listening or thinking expression (not observable).
-- ChatGPT's own controls are not driven by the overlay, only left accessible.
-- Desktop Chrome only; the phone uses ChatGPT's own app without Alan's picture.
-- Alan's ElevenLabs voice is not reproduced; ChatGPT speaks with its own voice.
-- Alan's in-app mechanisms (his own day, mood, journal, sense of time, tools) do not exist in the
-  ChatGPT Project.
+None found. The app without `?engine=chatgpt` starts exactly the modules it did before
+(`startEngine` calls `startMic(startChat())` and `startInitiative()`); `npm test` and the Python suite
+pass. One behaviour change inside the extension: "Pokaż ChatGPT" is now "Ukryj", with a separate
+"Rozłącz".
 
-## Security and privacy
+## Security concerns (SECURITY.md)
 
-- Permissions: `tabCapture`, `offscreen`, `activeTab`, `scripting`, `storage`; no host permissions,
-  no cookies/webRequest/tabs.
-- The content script does not read ChatGPT's DOM, requests, cookies or storage; it only adds and
-  hides its own iframe and accepts three actions from that iframe (checked by `event.source`).
-- Audio is processed in memory and discarded; nothing is recorded or sent.
-- No credentials, session tokens or private data in the repository; private memory exports go to a
-  git-ignored folder on the user's own computer, created only from a backup the user downloads.
-- The public export contains only text already public in this repository.
+- The localhost origins in `externally_connectable` let any local page read loudness or disconnect.
+  Low impact; options are listed there.
+- Household-identifying details exist in public prompt files and the public export. They were reported
+  to Kuba privately, and no values are in the docs.
+- Pre-existing app risks matter more than the bridge: `serve.py` has no auth, the HA token is in the
+  browser with `feed:'ha'`, cloud hands-free uploads all speech, and `start.sh` silently switches to
+  paid engines when key files exist.
+
+## Blockers
+
+- Live validation needs Kuba's Mac, Chrome and ChatGPT account (INSTALLATION.md §4).
+- Netlify-served ChatGPT Mode needs a deploy, which needs Kuba's approval.
 
 ## Questions for independent review
 
-1. Is the gate (open 0.06 / close 0.03, attack 30 ms, hold 140 ms) a good default for ChatGPT's
-   voices, or should it adapt to the measured noise floor?
-2. Is playback through the offscreen AudioContext the right way to keep the tab audible, or would
-   another supported approach reduce latency or risk of artefacts?
-3. Should "listening" be shown from a local microphone voice-activity detector (extra permission,
-   never recorded), labelled as inferred — or is idle the more honest choice?
-4. How should the Project's instructions reconcile Alan's canon ("sees himself as a person") with
-   transparency about being an AI when sincerely asked? (CHARACTER-MIGRATION.md §4)
-5. Is the category split of the prompt sections right (especially PODRÓŻE and GŁOS in category 6)?
+1. Is configuration B the right primary setup, given the TV and the safety alerts?
+2. Are the bridge's allowed origins narrow enough, or should a pairing code be added now?
+3. The reconciliation acts only on definite signals. Is there a supported signal we missed for "the
+   offscreen stream is alive"?
+4. For Phase 2 transfer, is a context-menu "Wyślij do Alana" on a user selection the right minimal
+   step? It needs the new `contextMenus` permission.
+5. In ChatGPT Mode, should Alan's own due reminders stay text-only, or chime, or speak locally when
+   ChatGPT is silent?
+6. Capability vocabulary: is `observed / available / partial / unavailable` sufficient for the
+   adapters?
 
-## Recommended next steps
+## Decisions requiring Kuba's approval
 
-1. Kuba runs the manual test (INSTALLATION.md §4) and records the results in TEST-RESULTS.md.
-2. Tune the gate and latency on the real voice; consider noise-floor adaptation.
-3. Decide on "listening" (local mic VAD) after step 1.
-4. Explore local viseme estimation from the spectrum for the round/wide shapes (E, F).
-5. Kuba exports the private memories (CHARACTER-MIGRATION.md §3) and builds the ChatGPT Project with
-   your adaptation of categories 1–5.
-6. Only then consider packaging the extension (still unpacked, private use).
+Listed in ROADMAP.md, "Decisions waiting for Kuba".

@@ -46,6 +46,7 @@ export function configFor(name, config) {
   if (name !== 'chatgpt') return config;
   return {
     ...config,
+    engine: 'chatgpt',
     chat: '',              // no conversation with Alan's own model
     stt: '',               // no microphone of Alan's: ChatGPT has the microphone
     tts: '',               // no voice of Alan's: ChatGPT speaks
