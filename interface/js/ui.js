@@ -298,8 +298,10 @@ function render(s, config) {
   if (s.co2 != null) vitals.push(cell('CO2', `${num(s.co2)} PPM`, s.co2 > 1200));
   if (s.battery != null) vitals.push(cell('BATERIA', `${num(s.battery)}%`, s.battery < 20));
   if (LINK[s.link]) vitals.push(cell('ŁĄCZE', LINK[s.link], s.link === 'offline'));
+  if (s.engine) vitals.push(cell('ROZMOWA', s.engine.label, s.engine.warn));
   // Who he is talking with and how to reach him: one quiet line in the top bar, not a panel row.
-  $('who').textContent = s.link === 'solo'
+  $('who').textContent = s.engine?.name === 'chatgpt' ? '· X ROZŁĄCZ · ? POMOC'
+    : s.link === 'solo'
     ? `· ${s.person.toUpperCase()} · ${s.handsfree ? 'POWIEDZ „ALAN”' : 'SPACJA = MÓW'}${s.initiative ? '' : ' · BEZ ZAGADYWANIA'} · ? POMOC`
     : '';
   $('vitals').replaceChildren(...vitals);

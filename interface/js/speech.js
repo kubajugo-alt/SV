@@ -24,8 +24,11 @@ let stream = null;     // { id, left }: the reply being spoken, and how many of 
 let cutOff = '';       // what he had said when he was last interrupted; taken by the next /chat request
 let murmurUntil = 0;   // performance.now() until which a backchannel "mhm" is playing
 
+let mouthSilently = true;   // no audio: move the mouth to a made-up envelope (false: only show the text)
+
 export function configureVoice(config) {
   ttsUrl = config.tts || '';
+  mouthSilently = config.mouthSilently !== false;
 }
 
 // iPhone: page sound counts as "playback", so the ring/silent switch does not mute him (Audio Session API, iOS 17+).
@@ -196,6 +199,11 @@ export async function say({ text = '', audio, envelope, rate = 50, radio = false
     }
   }
   stop();
+  if (!mouthSilently && !envelope?.length) {
+    // ChatGPT Mode: only ChatGPT's real voice moves the mouth; a line of Alan's own (a reminder) is shown, not mimed.
+    store.set({ text, preparing: false, utterance: store.get().utterance + 1 });
+    return 0;
+  }
   return playEnvelope(text, envelope?.length ? envelope : synthEnvelope(text, rate), rate);
 }
 
