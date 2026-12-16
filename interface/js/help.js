@@ -13,7 +13,7 @@ const KEYS = [
 ];
 // ChatGPT Mode (?engine=chatgpt): ChatGPT holds the conversation, so Alan's own talking keys do not apply.
 const CHATGPT = [
-  ['X', 'rozłącz dźwięk ChatGPT od Alana (rozmowa w ChatGPT trwa dalej)'],
+  ['X', 'rozłącz: Alan przestaje słyszeć rozmowę'],
   ['P', 'zmień rozmówcę'],
   ['O', 'oczy: kamera laptopa (nic nie wychodzi z przeglądarki)'],
   ['S', 'studio: czarny ekran i cisza'],

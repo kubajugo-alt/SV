@@ -28,7 +28,7 @@ export const ENGINES = {
     capabilities: { conversation: 'own', speaking: 'observed', listening: 'observed', thinking: 'observed', interruption: 'observed', text: 'available', tools: 'partial', initiative: 'available', phone: 'unavailable' },
   },
   chatgpt: {
-    label: 'CHATGPT',
+    label: 'ROZMOWA',
     paid: false,
     capabilities: { conversation: 'external', speaking: 'observed', listening: 'unavailable', thinking: 'unavailable', interruption: 'observed-as-silence', text: 'unavailable', tools: 'unavailable', initiative: 'unavailable', phone: 'unavailable' },
   },

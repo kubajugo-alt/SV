@@ -300,7 +300,7 @@ function render(s, config) {
   if (LINK[s.link]) vitals.push(cell('ŁĄCZE', LINK[s.link], s.link === 'offline'));
   if (s.engine) vitals.push(cell('ROZMOWA', s.engine.label, s.engine.warn));
   // Who he is talking with and how to reach him: one quiet line in the top bar, not a panel row.
-  $('who').textContent = s.engine?.name === 'chatgpt' ? '· ROZMOWA W CHATGPT · X ROZŁĄCZ · ? POMOC'
+  $('who').textContent = s.engine?.name === 'chatgpt' ? '· X ROZŁĄCZ · ? POMOC'
     : s.link === 'solo'
     ? `· ${s.person.toUpperCase()} · ${s.handsfree ? 'POWIEDZ „ALAN”' : 'SPACJA = MÓW'}${s.initiative ? '' : ' · BEZ ZAGADYWANIA'} · ? POMOC`
     : '';

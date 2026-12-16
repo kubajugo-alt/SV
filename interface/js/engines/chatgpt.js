@@ -8,10 +8,11 @@ import { store, signal } from '../store.js';
 import { voiceReceiver } from '../voicegate.js';
 
 const LABEL = {
-  none: 'BRAK ALAN BRIDGE',
-  waiting: 'KLIKNIJ IKONĘ ALANA NA CHATGPT',
-  capturing: 'SŁUCHAM CHATGPT',
-  manual: 'WŁĄCZ GŁOS W CHATGPT',      // the bridge found no voice button to press
+// Kuba talks with Alan, not with a chatbot: the screen names no service (the docs and code do).
+  none: 'BRAK POŁĄCZENIA',
+  waiting: 'NIE SŁYSZĘ · ⌃⇧V',         // no capture: the bridge's shortcut starts it
+  capturing: 'GOTOWY',
+  manual: 'WŁĄCZ GŁOS',                // the bridge found no voice button to press
 };
 
 export function startChatGPT(config) {

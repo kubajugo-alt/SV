@@ -161,11 +161,12 @@ const overlayState = () => ({ at: performance.timeOrigin + performance.now(), le
     const appPage = await open(`${APP}/?engine=chatgpt&boot=0`);
     await sleep(2500);
     const vitals = () => appPage.evaluate(() => document.getElementById('vitals')?.textContent || '');
-    check('app in ChatGPT Mode connects to the bridge and says capture is off', /KLIKNIJ IKONĘ ALANA/.test(await vitals()), await vitals());
+    check('app in ChatGPT Mode connects to the bridge and says capture is off', /NIE SŁYSZĘ/.test(await vitals()), await vitals());
     await harness.evaluate(([t]) => window.run(4, t, 's4'), [tabA]);
     await sleep(400);
     const states = await sample(appPage, 5000, () => document.body.dataset.alan);
-    check('app shows "listening to ChatGPT" while a capture runs', /SŁUCHAM CHATGPT/.test(await vitals()));
+    check('app shows it is ready while a capture runs', /GOTOWY/.test(await vitals()));
+    check('the app screen names no chatbot (Kuba talks with Alan)', !/chat\s*gpt/i.test(await appPage.evaluate(() => document.body.innerText)));
     const speaking = states.filter((s) => s === 'speaking').length;
     const stretches = states.filter((s, i) => s === 'speaking' && states[i - 1] !== 'speaking').length;
     check("Alan in the app speaks with each of ChatGPT's 4 bursts and stops between them", stretches === 4 && states.at(-1) !== 'speaking', `${stretches} speaking stretches, ${speaking}/${states.length} samples`);
@@ -178,7 +179,7 @@ const overlayState = () => ({ at: performance.timeOrigin + performance.now(), le
     check('app in ChatGPT Mode asks its server for no conversation, voice or hearing', paid.length === 0, paid.join(', '));
     const plain = await open(`${APP}/?boot=0`);
     await sleep(1500);
-    check('app without ?engine=chatgpt keeps its usual mode', !/KLIKNIJ IKONĘ|SŁUCHAM CHATGPT|BRAK ALAN BRIDGE/.test(await plain.evaluate(() => document.getElementById('vitals')?.textContent || '')));
+    check('app without ?engine=chatgpt keeps its usual mode', !/NIE SŁYSZĘ|GOTOWY|BRAK POŁĄCZENIA/.test(await plain.evaluate(() => document.getElementById('vitals')?.textContent || '')));
   }
   server.kill();
 
