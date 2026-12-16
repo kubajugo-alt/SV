@@ -8,6 +8,7 @@
   /            the kiosk page (interface/)
   /tts?text=   speech for `text` as WAV, synthesised locally
   /stt         POST a recording (WAV) -> {"text": "..."}; local speech recognition
+  /hear        the same for the voice of a ChatGPT Mode conversation; nothing is logged
   /home        the flat's current state as JSON, for the panel (needs --ha-url)
   /agenda      timers and reminders: lines that have come due, and what is still running
   /chat        POST {"text": "...", "person": "kuba"} -> {"reply": "...", "actions": [...]}
@@ -479,10 +480,30 @@ class Handler(SimpleHTTPRequestHandler):
         print(f"Heard: {text!r}", flush=True)
         self.send_json({"text": text})
 
+    def do_hear(self):
+        """ChatGPT Mode: one stretch of the conversation's voice (from Alan Bridge, via the page) -> text,
+        so the page can show a map or a picture of what is talked about. Recognised here, on this
+        machine; neither the recording nor the text is kept or logged."""
+        if ears is None:
+            return self.send_error(503, "No speech recognition loaded")
+        size = int(self.headers.get("Content-Length", 0))
+        if not 0 < size <= MAX_AUDIO:
+            return self.send_error(400, "Expected a recording of up to 10 MB")
+        try:
+            started = time.monotonic()
+            text = ears.text(self.rfile.read(size))
+            print(f"Timing: hearing the conversation {time.monotonic() - started:.1f} s", flush=True)
+        except Exception as err:
+            print(f"Hearing failed: {type(err).__name__}", file=sys.stderr)
+            return self.send_error(400, "Could not read that recording")
+        self.send_json({"text": text})
+
     def do_POST(self):
         path = urlparse(self.path).path
         if path == "/stt":
             return self.do_stt()
+        if path == "/hear":
+            return self.do_hear()
         if path != "/chat":
             return self.send_error(404)
         if brain is None:

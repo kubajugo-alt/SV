@@ -10,7 +10,8 @@ Status as of 2026-12-16 on `feature/chatgpt-avatar-overlay`. Nothing is merged o
 - [x] Stored state reconciled with Chrome's (`getCapturedTabs`, `onStatusChanged`, offscreen check).
 - [x] Audio-thread meter instead of a throttleable timer.
 - [x] macOS live test procedure (INSTALLATION.md §4).
-- [ ] **Live test by Kuba** — gate for everything below that depends on real ChatGPT audio.
+- [x] **Live test by Kuba** (TEST-RESULTS.md): capture, mouth, launcher work on the Mac; interruption,
+  mute, disconnect, reload and restart not yet reported one by one. Kuba asked to start Phase 2.
 
 ## Phase 1B — architecture integration ✅ first step
 
@@ -21,7 +22,16 @@ Status as of 2026-12-16 on `feature/chatgpt-avatar-overlay`. Nothing is merged o
 - [x] Shared voice gate (`interface/js/voicegate.js`) used by app and extension.
 - [ ] Decision: should the Netlify site get ChatGPT Mode (needs a deploy → Kuba's approval)?
 
-## Phase 2 — multimedia (proposed, not started)
+## Phase 2 — multimedia (started 2026-12-16, at Kuba's request: maps and pictures)
+
+- [x] **Local interpretation, first step:** with `?show=1` (the Mac launcher sets it when local speech
+  recognition is installed), each phrase of the conversation's voice goes from the bridge to the app,
+  whose own server turns it into text (`/hear`, faster-whisper `small`, nothing logged or kept). Names
+  in the text (capitalised words) are looked up in Polish Wikipedia; a place with coordinates becomes
+  a map card, anything else with an image a picture card (`interface/js/illustrate.js`). A guess from
+  the words, not ChatGPT's choice; only shows, never acts. Not yet tested live.
+
+The other methods below remain proposals.
 
 Order of methods, as briefed: reveal ChatGPT alongside Alan → explicit user-authorised transfer →
 supported visible content → equivalent cards from verified data → local interpretation.

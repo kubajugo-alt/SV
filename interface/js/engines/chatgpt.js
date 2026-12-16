@@ -6,6 +6,7 @@
 
 import { store, signal } from '../store.js';
 import { voiceReceiver } from '../voicegate.js';
+import { illustrator } from '../illustrate.js';
 
 const LABEL = {
 // Kuba talks with Alan, not with a chatbot: the screen names no service (the docs and code do).
@@ -17,6 +18,7 @@ const LABEL = {
 
 export function startChatGPT(config) {
   const receiver = voiceReceiver({ signal, store });
+  const pictures = config.show ? illustrator() : null;   // maps and pictures of what is talked about
   let port = null;
   let session = null;
   let retry = 1000;
@@ -33,7 +35,9 @@ export function startChatGPT(config) {
         show(!m.capturing ? 'waiting' : m.voice === 'not-found' ? 'manual' : 'capturing');
       }
       if (m?.type === 'level' && session) receiver.level(m);
+      if (m?.type === 'speech' && pictures && typeof m.wav === 'string') pictures.phrase(m.wav);
     });
+    if (pictures) port.postMessage({ type: 'hear', on: true });
     port.onDisconnect.addListener(() => {
       void chrome.runtime.lastError;      // read, so Chrome does not log it as unhandled
       port = null;

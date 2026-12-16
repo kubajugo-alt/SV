@@ -66,3 +66,21 @@ test("mouth shapes follow the sound: a wide, e/i teeth, o/u rounded, s teeth (ap
   assert.equal(shape(hiss(), 0.5), "B");                       // s, sz
   assert.equal(visemeOf({ loud: 0.1, closed: 1, open: 1, before: 0.7 }), "A");             // lips closing
 });
+
+test("phrases: one stretch of speech with short gaps is one phrase; a click is none", async () => {
+  // phrases.js imports ./alan/js/voicegate.js (the built copy); load it only if the build is there.
+  const { Phrases, wav, RATE } = await import("../phrases.js").catch(() => ({}));
+  if (!Phrases) return;
+  const p = new Phrases();
+  const block = new Int16Array(256);                         // 16 ms at 16 kHz
+  const out = [];
+  const feed = (level, ms) => { for (let t = 0; t < ms; t += 16) { const r = p.push(block, level); if (r) out.push(r); } };
+  feed(0, 500); feed(0.3, 1200); feed(0, 300); feed(0.3, 800); feed(0, 1000);
+  assert.equal(out.length, 1);
+  assert.ok(out[0].length / RATE > 2 && out[0].length / RATE < 3.5, `${out[0].length / RATE} s`);
+  feed(0.9, 48); feed(0, 1000);                              // a click
+  assert.equal(out.length, 1);
+  const bytes = wav(new Int16Array([1, -1]));
+  assert.equal(new TextDecoder().decode(bytes.subarray(0, 4)), "RIFF");
+  assert.equal(bytes.length, 48);
+});

@@ -66,7 +66,12 @@ Nothing is merged into `main` and nothing is deployed. The phase-one prototype i
   capture, the content script presses ChatGPT's own voice button, found by its label. That is
   the one place the extension acts on ChatGPT's page, and it depends on ChatGPT's labels; it
   reports only "pressed", "already on" or "not found", never that voice is running.
-- Not yet tested: the automatic start on the real site, playback quality, interruption, mute, fullscreen, hide, disconnect, reload, second
+- Phase 2 started at Kuba's request: maps and pictures from the conversation (`?show=1`): the
+  conversation's phrases are turned into text on the Mac (`serve.py /hear`, faster-whisper), names are
+  looked up in Polish Wikipedia, and places become maps and other things pictures. It is a guess from
+  the words, and it only shows things. This is the first time captured audio leaves the extension; it
+  goes only to the app's own local server, only while asked, and is not stored.
+- Not yet tested: maps and pictures live,  playback quality, interruption, mute, fullscreen, hide, disconnect, reload, second
   tab, restart, the server log check for paid calls.
 
 ## Test results (TEST-RESULTS.md)

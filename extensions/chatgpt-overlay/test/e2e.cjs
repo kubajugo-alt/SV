@@ -36,9 +36,14 @@ const overlayState = () => ({ at: performance.timeOrigin + performance.now(), le
   });
   const external = [];
   const appPaths = [];
+  const fromShow = [];
   ctx.on('request', (r) => {
     const url = r.url();
     if (url.startsWith(APP)) { appPaths.push(new URL(url).pathname); return; }
+    let page = '';
+    try { page = r.frame()?.url() || ''; } catch { /* a worker's request */ }
+    // With ?show=1 (maps and pictures) the page may ask Wikipedia and OpenStreetMap, and nothing else.
+    if (/[?&]show=1/.test(page) && /^https:\/\/(pl\.wikipedia\.org|tile\.openstreetmap\.org)\//.test(url)) { fromShow.push(url); return; }
     if (!/^(chrome-extension|data|blob):/.test(url) && !url.startsWith('https://chatgpt.com/')) external.push(url);
   });
   // The stand-in ChatGPT page is served by the test itself; the real site is never contacted.
@@ -180,6 +185,29 @@ const overlayState = () => ({ at: performance.timeOrigin + performance.now(), le
     const plain = await open(`${APP}/?boot=0`);
     await sleep(1500);
     check('app without ?engine=chatgpt keeps its usual mode', !/NIE SŁYSZĘ|GOTOWY|BRAK POŁĄCZENIA/.test(await plain.evaluate(() => document.getElementById('vitals')?.textContent || '')));
+
+    // 8. Maps and pictures (?show=1): the voice's phrases go to the page's own server (/hear, stood in
+    // for here: no recogniser in this container), the names in the text to Wikipedia (stood in), and a
+    // place is shown on a map.
+    const heard = [];
+    await ctx.route(`${APP}/hear`, async (r) => { heard.push(r.request().postDataBuffer()?.length || 0); await r.fulfill({ contentType: 'application/json', body: JSON.stringify({ text: 'Lizbona jest piękna wieczorem.' }) }); });
+    await ctx.route('https://pl.wikipedia.org/**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ query: { pages: { 1: { title: 'Lizbona', coordinates: [{ lat: 38.7223, lon: -9.1393 }] } } } }) }));
+    await ctx.route('https://tile.openstreetmap.org/**', (r) => r.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') }));
+    const showPage = await open(`${APP}/?engine=chatgpt&boot=0&show=1`);
+    await sleep(2000);
+    await harness.evaluate(([t]) => window.run(3, t, 's8'), [tabA]);
+    await sleep(6000);
+    const card = await showPage.evaluate(() => document.querySelector('#actions .note.map')?.textContent || '');
+    check('with ?show=1 a phrase of the voice reaches the local server as audio', heard.length > 0 && heard.every((n) => n > 44), JSON.stringify(heard));
+    check('a place named in the conversation is shown on a map', /Lizbona/.test(card), card.slice(0, 80));
+    check('maps and pictures ask only Wikipedia and OpenStreetMap', fromShow.length > 0 && fromShow.every((u) => /pl\.wikipedia\.org|tile\.openstreetmap\.org/.test(u)), shown.length);
+    await harness.evaluate(() => window.stopAll());
+    const quiet = heard.length;
+    await harness.evaluate(([t]) => window.run(2, t, 's9'), [tabA]);
+    await showPage.close();
+    await sleep(4000);
+    check('no phrases are cut once no page asks for them', heard.length === quiet, `${heard.length - quiet} more`);
+    await harness.evaluate(() => window.stopAll());
   }
   server.kill();
 

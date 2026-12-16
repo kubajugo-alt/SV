@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Alan Bridge — ChatGPT Voice",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Connects ChatGPT Voice to Alan Sanches: the loudness of ChatGPT's own voice, analysed locally, moves Alan's mouth in his room over ChatGPT or in the Alan app. No API calls.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3oosODlnYDsqbOce0b4W1KeHvGsPNZpF9bV/2QvVvQeXOxrKKms6xZXt6VwwpVPhoO4dENeod836W5Qlo3O/s120tsUULWuwVS8QlzWTzJjgebdwT1VkDTa5PUDIcPy4ii+W9tzo49l4VGerHvN5jFp5uc+8wQRgcq0RG5tEPNWY+Za/4PxRYbUlBYCs4x8w2kF+hbWXdu4HrnQ8ZQy/mC658eDpJkLFxCKgDRYv77JBH5WUqo/SdWAfuGLw6pPgpLjAiIXh4zbOFlBMTuJMUspfzlbgfGmBsFs9cKNTJwGAa+nOWwEIqxBlCZ1pUDLoIbPprdZJb4N9sPxzIhZzYwIDAQAB",
   "minimum_chrome_version": "116",

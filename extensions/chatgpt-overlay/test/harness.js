@@ -4,6 +4,11 @@
 import { listen } from '../offscreen.js';
 
 window.onsets = [];
+// Stands in for the offscreen document's part in "hear" (the app's maps and pictures) too.
+window.hear = false;
+chrome.runtime.onMessage.addListener((m) => {
+  if (m?.target === 'offscreen' && m.type === 'hear') { window.hear = Boolean(m.on); window.session?.setHear(window.hear); }
+});
 window.run = async (bursts, tab, session) => {
   const gen = new AudioContext();
   const out = gen.createMediaStreamDestination();
@@ -12,7 +17,7 @@ window.run = async (bursts, tab, session) => {
   osc.connect(amp).connect(out);
   osc.start();
   await chrome.storage.session.set({ capture: { tab, session, since: Date.now() }, ended: '' });
-  window.session = await listen(out.stream, { session, onEnded: (reason) => { window.ended = reason; } });
+  window.session = await listen(out.stream, { session, hear: window.hear, onEnded: (reason) => { window.ended = reason; } });
   const t0 = gen.currentTime + 0.3;
   window.onsets = [];
   for (let i = 0; i < bursts; i++) {

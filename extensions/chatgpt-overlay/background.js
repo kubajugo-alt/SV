@@ -20,7 +20,7 @@ export const CAPABILITIES = {
   interruption: 'observed-as-silence',   // ChatGPT stopping is seen; why it stopped is not
   listening: 'unavailable',
   thinking: 'unavailable',
-  text: 'unavailable',
+  text: 'on-request',                   // the voice's phrases, for the app's own local recognition (maps, pictures)
   tools: 'unavailable',
   disconnect: true,
 };
@@ -62,7 +62,7 @@ async function start(tab) {
   const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
   await ensureOffscreen();
   const session = crypto.randomUUID();
-  const answer = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'start', streamId, session });
+  const answer = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'start', streamId, session, hear: hearing() });
   if (!answer?.ok) throw new Error(answer?.error || 'capture did not start');
   await setCapture({ tab: tab.id, session, since: Date.now() }, '');
   await chrome.action.setBadgeText({ tabId: tab.id, text: 'ON' });
@@ -172,8 +172,17 @@ chrome.tabs.onUpdated.addListener(async (tabId, change) => {
 
 // ── Bridge to the Alan app (ChatGPT Mode) ──────────────────────────────────────────────
 // The app connects with chrome.runtime.connect(<this extension's id>). It receives the capture's
-// status and the voice's loudness, and may ask for one thing: to disconnect the capture.
+// status and the voice's loudness, and may ask for two things: to disconnect the capture, and to
+// receive the conversation's phrases (audio) so that its own local server can turn them into text
+// for maps and pictures. Phrases are cut only while some app port asks for them.
 const apps = new Set();
+const listeners = new Set();   // app ports that asked for the conversation's phrases (maps and pictures)
+const hearing = () => listeners.size > 0;
+
+/** Tells the offscreen document whether anyone wants phrases; it records none otherwise. */
+async function updateHearing() {
+  await chrome.runtime.sendMessage({ target: 'offscreen', type: 'hear', on: hearing() }).catch(() => {});   // none open: nothing to tell
+}
 
 function appOrigin(sender) {
   try {
@@ -197,8 +206,12 @@ async function announce() {
 chrome.runtime.onConnectExternal.addListener(async (port) => {
   if (port.name !== 'alan-app' || !appOrigin(port.sender || {})) { port.disconnect(); return; }
   apps.add(port);
-  port.onDisconnect.addListener(() => apps.delete(port));
+  port.onDisconnect.addListener(() => { apps.delete(port); if (listeners.delete(port)) updateHearing(); });
   port.onMessage.addListener(async (message) => {
+    if (message?.type === 'hear') {
+      if (message.on === true) listeners.add(port); else listeners.delete(port);
+      await updateHearing();
+    }
     if (message?.type === 'disconnect') {
       await ready;
       const tab = capture?.tab;
@@ -231,6 +244,10 @@ chrome.runtime.onConnect.addListener((port) => {
 const number = (x) => (Number.isFinite(x) ? x : 0);
 
 new BroadcastChannel('alan-voice').addEventListener('message', ({ data }) => {
+  if (data?.type === 'speech' && capture && data.session === capture.session && typeof data.wav === 'string') {
+    for (const port of listeners) port.postMessage({ type: 'speech', wav: data.wav });
+    return;
+  }
   if (data?.type !== 'level' || !capture || data.session !== capture.session) return;
   const { level, at, delay } = data;
   const bands = data.bands && Object.fromEntries(['closed', 'open', 'front', 'hiss'].map((k) => [k, number(data.bands[k])]));

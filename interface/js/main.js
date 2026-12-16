@@ -37,6 +37,7 @@ if (params.has('boot')) config.boot = params.get('boot') !== '0';
 // The Mac mini by the TV opens the page as ?handsfree=1&tv=http://127.0.0.1:8765 (scripts/mac-kiosk.sh).
 if (params.has('handsfree')) config.handsfree = params.get('handsfree') !== '0';
 if (params.has('tv')) config.tv = params.get('tv');
+if (params.has('show')) config.show = params.get('show') !== '0';   // ChatGPT Mode: maps and pictures (illustrate.js)
 
 configureVoice(config);
 if (config.boot) await boot(config);
