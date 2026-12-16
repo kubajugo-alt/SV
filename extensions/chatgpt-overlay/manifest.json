@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Alan — ChatGPT Voice overlay",
+  "version": "0.1.0",
+  "description": "Shows Alan Sanches in his living room over ChatGPT and moves his mouth to ChatGPT Voice's own audio, analysed locally. No API calls.",
+  "minimum_chrome_version": "116",
+  "permissions": ["tabCapture", "offscreen", "activeTab", "scripting", "storage"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_title": "Alan: start or stop (on chatgpt.com)" },
+  "commands": {
+    "toggle-overlay": { "suggested_key": { "default": "Alt+Shift+A" }, "description": "Show or hide Alan (capture keeps running)" }
+  },
+  "content_scripts": [
+    { "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["overlay.html", "overlay.js", "overlay.css", "levels.js", "alan/*"], "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"] }
+  ]
+}

@@ -5,7 +5,8 @@
   "description": "ALAN in the cloud: Netlify functions behind the kiosk page",
   "scripts": {
     "build": "node scripts/netlify-texts.mjs",
-    "test": "node scripts/netlify-texts.mjs && node --experimental-strip-types --no-warnings --test netlify/tests/*.test.mts"
+    "test": "node scripts/netlify-texts.mjs && node --experimental-strip-types --no-warnings --test netlify/tests/*.test.mts && node --test extensions/chatgpt-overlay/test/*.test.mjs",
+    "build:overlay": "node scripts/build-chatgpt-overlay.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

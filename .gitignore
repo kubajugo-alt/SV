@@ -8,3 +8,5 @@ vendor/
 netlify/lib/texts.gen.mjs
 .netlify/
 .claude/worktrees/
+extensions/chatgpt-overlay/alan/
+private/

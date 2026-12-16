@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <title>Alan</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <canvas id="entity"></canvas>
+  <div id="bar" role="toolbar" aria-label="Alan">
+    <span id="state" aria-live="polite">…</span>
+    <span id="meter" aria-hidden="true"><i></i></span>
+    <button id="full" type="button" title="Pełny ekran (cała strona)">⛶ Pełny ekran</button>
+    <button id="less" type="button" title="Mniej miejsca na dole dla przycisków ChatGPT">▼</button>
+    <button id="more" type="button" title="Więcej miejsca na dole dla przycisków ChatGPT">▲</button>
+    <button id="hide" type="button" title="Pokaż ChatGPT (Alt+Shift+A przywraca Alana)">Pokaż ChatGPT</button>
+  </div>
+  <p id="hint">Przyciski rozmowy głosowej ChatGPT (mikrofon, zakończ) są pod spodem, na dole. Ikona Alana na pasku rozszerzeń: start/stop.</p>
+  <script type="module" src="overlay.js"></script>
+</body>
+</html>
