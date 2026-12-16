@@ -25,6 +25,7 @@ Arbor); the results below are what Kuba reported. This session cannot see or dri
 | Capture starts on the ChatGPT project tab (Chrome's capture indicator on the tab) | PASS |
 | **Overlay inside chatgpt.com** receives levels | **FAIL**: it stayed on "Dźwięk podłączony — czekam na głos ChatGPT" and never moved. Cause (most likely): Chrome partitions BroadcastChannel for an extension frame inside a third-party page, so the offscreen document's channel did not reach it. The automated test had opened the overlay as a top-level tab and missed this. **Fixed** (below); not yet re-tested live. |
 | App window moves with ChatGPT's voice | PARTIAL: it moves, but **the mouth opened only slightly, with one shape, and sometimes not at all**. Cause: ChatGPT's captured voice is quiet against fixed loudness thresholds, and the shape came from loudness only. **Changed** (below); not yet re-tested live. |
+| Launcher, first run (Kuba) | PARTIAL: Alan opened in full screen; **the capture and ChatGPT Voice did not start**. The shortcut (then ⌥⇧V) was not assigned after reloading the extension, so the key reached ChatGPT's text box and typed "◊"; and ChatGPT opened at its start page, not the project (the saved address was not the project's). Fixed: the shortcut is now ⌃⇧V, which types nothing; the launcher asks again until it has a project address. Not yet re-tested. |
 | Audible playback, interruption, microphone mute, fullscreen, Ukryj, Rozłącz/X, reload, second tab, Chrome restart, no `/chat` `/tts` `/stt` in the `serve.py` log | NOT YET TESTED |
 
 ### Changes after the first live run (automated checks only so far)
@@ -40,7 +41,7 @@ Arbor); the results below are what Kuba reported. This session cannot see or dri
   synthetic vowels and hiss: PASS. This is an **approximation from the spectrum, not phoneme
   recognition**, and it is not demonstrated on ChatGPT's real voice yet.
 - **Launcher and automatic start** (Kuba's request: real full screen, no click in ChatGPT): the bridge
-  has a shortcut (⌥⇧V) the launcher presses; on capture it presses ChatGPT's own voice button, found by
+  has a shortcut (⌃⇧V (Control+Shift+V)) the launcher presses; on capture it presses ChatGPT's own voice button, found by
   its label. e2e on a stand-in page: the voice button is pressed once and the dictation button is not
   (PASS). On the real chatgpt.com: **not yet tested**; the label match and whether ChatGPT plays audio
   after a script's click (autoplay rules) are unverified.

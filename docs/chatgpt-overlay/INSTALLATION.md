@@ -49,7 +49,7 @@ Double-click **`Alan ChatGPT.command`** in the SV folder. It:
 1. starts `serve.py --engine none` (unless a server already runs on port 8888);
 2. opens the ChatGPT project in a Chrome window (the address is asked once and kept only in
    `~/.alan-chatgpt-url` on the Mac);
-3. presses Alan Bridge's shortcut **⌥⇧V** in that window. Chrome starts a tab capture only after the
+3. presses Alan Bridge's shortcut **⌃⇧V (Control+Shift+V)** in that window. Chrome starts a tab capture only after the
    user clicks the extension's icon or presses its shortcut; a key pressed through macOS counts as the
    user's. The bridge then presses **ChatGPT's own voice button** (found by its label; if ChatGPT
    changes its page and the button is not found, the app shows "WŁĄCZ GŁOS W CHATGPT" and you press
@@ -57,7 +57,7 @@ Double-click **`Alan ChatGPT.command`** in the SV folder. It:
 4. opens `?engine=chatgpt` as an app window (no tabs, no address bar) and makes it full screen.
 
 Pressing keys and full screen need Terminal under System Settings → Privacy & Security → Accessibility;
-without it the script asks you to press ⌥⇧V and ⌃⌘F yourself. If ⌥⇧V does nothing, set it in
+without it the script asks you to press ⌃⇧V and ⌃⌘F yourself. If ⌃⇧V does nothing, set it in
 `chrome://extensions/shortcuts` (Chrome keeps an earlier assignment when an extension is reloaded).
 Closing the Terminal window stops the server it started; its log is `~/Library/Logs/alan-chatgpt-serve.log`.
 macOS blocks a downloaded script the first time: run

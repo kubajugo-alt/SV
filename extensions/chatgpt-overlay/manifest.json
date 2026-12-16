@@ -22,7 +22,8 @@
   "commands": {
     "_execute_action": {
       "suggested_key": {
-        "default": "Alt+Shift+V"
+        "default": "Alt+Shift+V",
+        "mac": "MacCtrl+Shift+V"
       },
       "description": "Connect ChatGPT's voice to Alan and start ChatGPT Voice (same as clicking the icon)"
     },
