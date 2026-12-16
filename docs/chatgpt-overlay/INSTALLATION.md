@@ -42,6 +42,18 @@ the page never asks the server for conversation, voice or hearing, so no key on 
 Open in Chrome: **`http://127.0.0.1:8888/?engine=chatgpt`** — the panel shows "ROZMOWA …".
 For the TV: drag that window to the TV and press the fullscreen key, or start the kiosk with that URL.
 
+### One file for everything (macOS)
+
+Double-click **`Alan ChatGPT.command`** in the SV folder. It starts `serve.py --engine none` (unless a
+server already runs on port 8888), opens the ChatGPT project in a Chrome window (the address is asked
+once and kept only in `~/.alan-chatgpt-url` on the Mac), waits while you click Alan's icon on that tab
+and start ChatGPT Voice, then opens `?engine=chatgpt` in a second window and makes it full screen.
+The click stays manual: Chrome starts tab capture only from the user's own click. Full screen needs
+Terminal to be allowed under System Settings → Privacy & Security → Accessibility; without it the
+script says to press ⌃⌘F. Closing the Terminal window stops the server it started; its log is
+`~/Library/Logs/alan-chatgpt-serve.log`. The first time, macOS may refuse a downloaded script:
+right-click it → Open.
+
 ## 4. Manual test (please fill in the results)
 
 Use headphones or speakers. Record Chrome version (`chrome://version`) and macOS version.
