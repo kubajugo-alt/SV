@@ -1,12 +1,41 @@
-// The extension's service worker: starts and stops capture of a ChatGPT tab's audio when the user
-// clicks the extension icon (that click is the user gesture tabCapture requires), and shows or hides
-// Alan over the page. It never reads the page, its requests or its storage.
+// Alan Bridge, the extension's service worker. It starts and stops the capture of a ChatGPT tab's
+// audio when the user clicks the extension icon (the user gesture tabCapture requires), shows or hides
+// Alan over that tab, and passes the voice's loudness to the Alan app when the app connects
+// (ChatGPT Mode, docs/chatgpt-overlay/ARCHITECTURE.md). It never reads ChatGPT's page, its requests,
+// cookies or storage.
+//
+// State: chrome.storage.session `capture` = { tab, session, since } while a capture runs, and `ended`
+// = why the last one stopped. Every capture gets a new random session id; levels carry it, so a page
+// ignores levels that are not from the capture of its own tab, now.
 
 const CHATGPT = /^https:\/\/(chatgpt\.com|chat\.openai\.com)\//;
 const OFFSCREEN = 'offscreen.html';
+const OVERLAY = chrome.runtime.getURL('overlay.html');
+// Where the Alan app may connect from (also listed under externally_connectable in the manifest,
+// which Chrome enforces; checked again here). Local addresses are the Mac by the TV (serve.py).
+const APP_HOSTS = { 'alan-sanches-dom.netlify.app': 'https:', '127.0.0.1': 'http:', localhost: 'http:' };
+export const CAPABILITIES = {
+  engine: 'chatgpt',
+  speaking: 'observed',                  // loudness of the tab's audio output
+  interruption: 'observed-as-silence',   // ChatGPT stopping is seen; why it stopped is not
+  listening: 'unavailable',
+  thinking: 'unavailable',
+  text: 'unavailable',
+  tools: 'unavailable',
+  disconnect: true,
+};
 
-async function capturingTab() {
-  return (await chrome.storage.session.get('tab')).tab ?? null;
+let capture = null;            // mirror of storage.session `capture`
+const ready = chrome.storage.session.get('capture').then((got) => { capture = got.capture ?? null; });
+chrome.storage.session.onChanged.addListener((changes) => {
+  if ('capture' in changes) { capture = changes.capture.newValue ?? null; announce(); }
+});
+
+async function setCapture(value, ended) {
+  if (value) await chrome.storage.session.set({ capture: value });
+  else await chrome.storage.session.remove('capture');
+  if (ended !== undefined) await chrome.storage.session.set({ ended });
+  capture = value;
 }
 
 async function ensureOffscreen() {
@@ -31,55 +60,142 @@ async function tellTab(tabId, message) {
 async function start(tab) {
   const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
   await ensureOffscreen();
-  const answer = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'start', streamId });
+  const session = crypto.randomUUID();
+  const answer = await chrome.runtime.sendMessage({ target: 'offscreen', type: 'start', streamId, session });
   if (!answer?.ok) throw new Error(answer?.error || 'capture did not start');
-  await chrome.storage.session.set({ tab: tab.id });
+  await setCapture({ tab: tab.id, session, since: Date.now() }, '');
   await chrome.action.setBadgeText({ tabId: tab.id, text: 'ON' });
   await tellTab(tab.id, { type: 'alan:show' });
 }
 
+/** Ends the capture and releases everything it held: the stream, the audio context, the offscreen document. */
 async function stop(reason = 'stopped') {
-  const tab = await capturingTab();
-  await chrome.storage.session.remove('tab');
-  if (await chrome.offscreen.hasDocument()) await chrome.runtime.sendMessage({ target: 'offscreen', type: 'stop' }).catch(() => {});
-  if (tab !== null) {
-    await chrome.action.setBadgeText({ tabId: tab, text: '' }).catch(() => {});
-    await chrome.tabs.sendMessage(tab, { type: 'alan:captured', on: false, reason }).catch(() => {});
+  await ready;
+  const was = capture;
+  await setCapture(null, reason);
+  if (await chrome.offscreen.hasDocument()) {
+    await chrome.runtime.sendMessage({ target: 'offscreen', type: 'stop' }).catch(() => {});
+    await chrome.offscreen.closeDocument().catch(() => {});
   }
+  if (was) await chrome.action.setBadgeText({ tabId: was.tab, text: '' }).catch(() => {});
 }
+
+/**
+ * Makes the stored state agree with Chrome's: a capture is kept only while its offscreen document is
+ * alive and holds that session, and Chrome does not report the tab's capture as stopped or failed.
+ */
+async function reconcile() {
+  await ready;
+  if (!capture) return;
+  const alive = (await chrome.offscreen.hasDocument())
+    && (await chrome.runtime.sendMessage({ target: 'offscreen', type: 'state' }).catch(() => null))?.session === capture.session;
+  const reported = (await chrome.tabCapture.getCapturedTabs().catch(() => [])).find((t) => t.tabId === capture.tab);
+  if (!alive || reported?.status === 'stopped' || reported?.status === 'error') await stop('capture was no longer running');
+}
+reconcile();   // the service worker (re)started: check what survived
 
 chrome.action.onClicked.addListener(async (tab) => {
   if (!CHATGPT.test(tab.url || '')) {
     await chrome.action.setBadgeText({ tabId: tab.id, text: '?' });
     return;                                         // only ChatGPT's own tab is ever captured
   }
-  const current = await capturingTab();
-  if (current === tab.id) { await stop('stopped by you'); await tellTab(tab.id, { type: 'alan:hide' }); return; }
-  if (current !== null) await stop('moved to another tab');
+  await reconcile();
+  if (capture?.tab === tab.id) { await stop('disconnected by you'); await tellTab(tab.id, { type: 'alan:hide' }); return; }
+  if (capture) await stop('moved to another tab');
   try {
     await start(tab);
   } catch (err) {
+    await stop(String(err?.message || err));
     await chrome.action.setBadgeText({ tabId: tab.id, text: '!' });
     await tellTab(tab.id, { type: 'alan:show' });
-    await chrome.tabs.sendMessage(tab.id, { type: 'alan:captured', on: false, reason: String(err?.message || err) }).catch(() => {});
   }
 });
 
 chrome.commands.onCommand.addListener(async (command, tab) => {
-  if (command === 'toggle-overlay' && tab?.id && CHATGPT.test(tab.url || '')) await tellTab(tab.id, { type: 'alan:toggle' });
+  if (!tab?.id || !CHATGPT.test(tab.url || '')) return;
+  if (command === 'toggle-overlay') await tellTab(tab.id, { type: 'alan:toggle' });
+  if (command === 'disconnect') { await ready; if (capture?.tab === tab.id) { await stop('disconnected by you'); await tellTab(tab.id, { type: 'alan:hide' }); } }
 });
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (message?.type === 'alan:hello' && sender.tab) {
-    // A ChatGPT page (re)loaded: is its audio still being captured?
-    capturingTab().then((tab) => reply({ capturing: tab === sender.tab.id }));
+  if (sender.id !== chrome.runtime.id) return false;
+  // A ChatGPT page (re)loaded: is its audio still being captured?
+  if (message?.type === 'alan:hello' && sender.tab && CHATGPT.test(sender.url || '')) {
+    reconcile().then(() => reply({ capturing: capture?.tab === sender.tab.id }));
     return true;
   }
-  if (message?.type === 'alan:ended') { stop(message.reason || 'capture ended'); }
+  // The overlay's "Rozłącz" button: only the overlay page itself may ask.
+  if (message?.type === 'alan:disconnect' && sender.url?.startsWith(OVERLAY) && sender.tab) {
+    (async () => {
+      await ready;
+      if (capture?.tab === sender.tab.id) await stop('disconnected by you');
+      await tellTab(sender.tab.id, { type: 'alan:hide' });
+      reply({ ok: true });
+    })();
+    return true;
+  }
+  // From the offscreen document: the stream ended (only the current session counts).
+  if (message?.type === 'alan:ended' && sender.url?.startsWith(chrome.runtime.getURL(OFFSCREEN))) {
+    ready.then(() => { if (capture?.session === message.session) stop(message.reason || 'capture ended'); });
+  }
   return false;
 });
 
-chrome.tabs.onRemoved.addListener(async (tabId) => { if (tabId === await capturingTab()) await stop('tab closed'); });
+chrome.tabCapture.onStatusChanged.addListener(async (info) => {
+  await ready;
+  if (capture && info.tabId === capture.tab && (info.status === 'stopped' || info.status === 'error')) await stop('Chrome ended the capture');
+});
+chrome.tabs.onRemoved.addListener(async (tabId) => { await ready; if (tabId === capture?.tab) await stop('tab closed'); });
 chrome.tabs.onUpdated.addListener(async (tabId, change) => {
-  if (change.url && tabId === await capturingTab() && !CHATGPT.test(change.url)) await stop('left ChatGPT');
+  await ready;
+  if (tabId !== capture?.tab) return;
+  if (change.url && !CHATGPT.test(change.url)) await stop('left ChatGPT');
+  else if (change.status === 'complete') await chrome.action.setBadgeText({ tabId, text: 'ON' }).catch(() => {});   // a reload clears a tab's badge
+});
+
+// ── Bridge to the Alan app (ChatGPT Mode) ──────────────────────────────────────────────
+// The app connects with chrome.runtime.connect(<this extension's id>). It receives the capture's
+// status and the voice's loudness, and may ask for one thing: to disconnect the capture.
+const apps = new Set();
+
+function appOrigin(sender) {
+  try {
+    const { protocol, hostname } = new URL(sender.origin || sender.url);
+    return APP_HOSTS[hostname] === protocol;
+  } catch { return false; }
+}
+
+async function status() {
+  await ready;
+  const { ended = '' } = await chrome.storage.session.get('ended');
+  return { type: 'status', capturing: Boolean(capture), session: capture?.session ?? null, reason: capture ? '' : ended };
+}
+
+async function announce() {
+  if (!apps.size) return;
+  const now = await status();
+  for (const port of apps) port.postMessage(now);
+}
+
+chrome.runtime.onConnectExternal.addListener(async (port) => {
+  if (port.name !== 'alan-app' || !appOrigin(port.sender || {})) { port.disconnect(); return; }
+  apps.add(port);
+  port.onDisconnect.addListener(() => apps.delete(port));
+  port.onMessage.addListener(async (message) => {
+    if (message?.type === 'disconnect') {
+      await ready;
+      const tab = capture?.tab;
+      await stop('disconnected from the Alan app');
+      if (tab !== undefined) await tellTab(tab, { type: 'alan:hide' });
+    }
+  });
+  port.postMessage({ type: 'hello', bridge: chrome.runtime.getManifest().version, capabilities: CAPABILITIES });
+  await reconcile();
+  port.postMessage(await status());
+});
+
+new BroadcastChannel('alan-voice').addEventListener('message', ({ data }) => {
+  if (!apps.size || data?.type !== 'level' || !capture || data.session !== capture.session) return;
+  const { level, at, delay } = data;
+  for (const port of apps) port.postMessage({ type: 'level', level, at, delay });
 });

@@ -2,6 +2,11 @@
 // see config.local.example.js. URL params win over both: ?feed=demo&boot=0
 
 export default {
+  // Who holds the conversation (js/engines/index.js): '' = Alan's own mind where the page is served
+  // from; 'chatgpt' = official ChatGPT Voice through the Alan Bridge extension. URL: ?engine=chatgpt
+  engine: '',
+  // Alan Bridge (extensions/chatgpt-overlay): its fixed id, from the public key in its manifest.
+  bridge: 'ongfmnfkkfmbgljnjimomcoamjfpmkko',
   feed: 'solo', // 'solo' (on a laptop, no flat) | 'demo' (made-up flat for showing the page) | 'ha'
   boot: true,   // play the boot sequence on load
   chime: true,  // needs Chromium --autoplay-policy=no-user-gesture-required

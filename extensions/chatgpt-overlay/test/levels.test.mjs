@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Gate, level } from "../levels.js";
+import { Gate, level } from "../../../interface/js/voicegate.js";
 
 const tone = (amp, n = 1024) => Float32Array.from({ length: n }, (_, i) => amp * Math.sin(i / 5));
 

@@ -1,19 +1,66 @@
 {
   "manifest_version": 3,
-  "name": "Alan — ChatGPT Voice overlay",
-  "version": "0.1.0",
-  "description": "Shows Alan Sanches in his living room over ChatGPT and moves his mouth to ChatGPT Voice's own audio, analysed locally. No API calls.",
+  "name": "Alan Bridge — ChatGPT Voice",
+  "version": "0.2.0",
+  "description": "Connects ChatGPT Voice to Alan Sanches: the loudness of ChatGPT's own voice, analysed locally, moves Alan's mouth in his room over ChatGPT or in the Alan app. No API calls.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA3oosODlnYDsqbOce0b4W1KeHvGsPNZpF9bV/2QvVvQeXOxrKKms6xZXt6VwwpVPhoO4dENeod836W5Qlo3O/s120tsUULWuwVS8QlzWTzJjgebdwT1VkDTa5PUDIcPy4ii+W9tzo49l4VGerHvN5jFp5uc+8wQRgcq0RG5tEPNWY+Za/4PxRYbUlBYCs4x8w2kF+hbWXdu4HrnQ8ZQy/mC658eDpJkLFxCKgDRYv77JBH5WUqo/SdWAfuGLw6pPgpLjAiIXh4zbOFlBMTuJMUspfzlbgfGmBsFs9cKNTJwGAa+nOWwEIqxBlCZ1pUDLoIbPprdZJb4N9sPxzIhZzYwIDAQAB",
   "minimum_chrome_version": "116",
-  "permissions": ["tabCapture", "offscreen", "activeTab", "scripting", "storage"],
-  "background": { "service_worker": "background.js", "type": "module" },
-  "action": { "default_title": "Alan: start or stop (on chatgpt.com)" },
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Alan: connect or disconnect ChatGPT's voice (on chatgpt.com)"
+  },
   "commands": {
-    "toggle-overlay": { "suggested_key": { "default": "Alt+Shift+A" }, "description": "Show or hide Alan (capture keeps running)" }
+    "toggle-overlay": {
+      "suggested_key": {
+        "default": "Alt+Shift+A"
+      },
+      "description": "Show or hide Alan over ChatGPT (the voice stays connected)"
+    },
+    "disconnect": {
+      "description": "Disconnect ChatGPT's voice from Alan (ends the capture)"
+    }
   },
   "content_scripts": [
-    { "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
   ],
   "web_accessible_resources": [
-    { "resources": ["overlay.html", "overlay.js", "overlay.css", "levels.js", "alan/*"], "matches": ["https://chatgpt.com/*", "https://chat.openai.com/*"] }
-  ]
+    {
+      "resources": [
+        "overlay.html",
+        "overlay.js",
+        "overlay.css",
+        "alan/*"
+      ],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ]
+    }
+  ],
+  "externally_connectable": {
+    "matches": [
+      "https://alan-sanches-dom.netlify.app/*",
+      "http://127.0.0.1/*",
+      "http://localhost/*"
+    ]
+  }
 }

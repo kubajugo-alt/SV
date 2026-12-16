@@ -20,6 +20,7 @@ const state = {
   handsfree: false,  // listening for his name instead of waiting for Space
   initiative: true,  // whether he may speak first
   busy: false,       // an exchange with the model is under way
+  engine: null,      // ChatGPT Mode: { name, label, warn } of the link to ChatGPT Voice (engines/chatgpt.js)
 };
 
 const listeners = new Set();
