@@ -33,12 +33,19 @@ function follow(next, ended) {
   showState(ended);
 }
 
-new BroadcastChannel('alan-voice').addEventListener('message', ({ data }) => {
+// Levels come through the service worker (a BroadcastChannel would not reach this frame inside
+// chatgpt.com: Chrome partitions it by the top-level site). If the worker restarts, connect again.
+function onLevel(data) {
   if (data?.type !== 'level' || !mine() || data.session !== capture.session) return;
   if (!receiver.level(data)) return;
   meter.style.width = `${Math.round(Math.min(1, data.level) * 100)}%`;
   if (!heard && data.level > 0.06) { heard = true; showState(); }
-});
+}
+(function connect() {
+  const port = chrome.runtime.connect({ name: 'alan-overlay' });
+  port.onMessage.addListener(onLevel);
+  port.onDisconnect.addListener(() => setTimeout(connect, 500));
+})();
 
 chrome.storage.session.onChanged.addListener((changes) => {
   if ('capture' in changes) follow(changes.capture.newValue, changes.ended?.newValue);

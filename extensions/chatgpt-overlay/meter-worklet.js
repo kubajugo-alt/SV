@@ -1,14 +1,14 @@
-// Runs on the audio thread: the loudness of the captured voice every ~16 ms, measured from the
-// samples themselves, so it keeps its rhythm even when Chrome slows down timers in a page nobody
-// looks at (the offscreen document). Only a number leaves this thread; the samples are not kept.
-import { scaled } from './alan/js/voicegate.js';
+// Runs on the audio thread: every ~16 ms, the loudness of the captured voice and how its energy is
+// spread over three bands (for the mouth's shape), measured from the samples themselves, so it keeps
+// its rhythm even when Chrome slows down timers in a page nobody looks at (the offscreen document).
+// Only these few numbers leave this thread; the samples are not kept.
+import { scaled, Bands } from './alan/js/voicegate.js';
 
 class Meter extends AudioWorkletProcessor {
   constructor() {
     super();
     this.block = Math.round(sampleRate * 0.016);
-    this.sum = 0;
-    this.count = 0;
+    this.bands = new Bands(sampleRate);
   }
 
   process(inputs) {
@@ -17,15 +17,12 @@ class Meter extends AudioWorkletProcessor {
     for (let i = 0; i < frames; i++) {
       let v = 0;
       for (const ch of channels) v += ch[i];
-      v /= channels.length;                       // tab audio is usually stereo: measure the mix
-      this.sum += v * v;
-      this.count += 1;
+      this.bands.push(v / channels.length);       // tab audio is usually stereo: measure the mix
     }
-    if (!frames) this.count += 128;               // no input (stream ended): count silence, keep time
-    if (this.count >= this.block) {
-      this.port.postMessage({ level: scaled(Math.sqrt(this.sum / this.count)), time: currentTime });
-      this.sum = 0;
-      this.count = 0;
+    if (!frames) for (let i = 0; i < 128; i++) this.bands.push(0);   // no input: silence, keep time
+    if (this.bands.count >= this.block) {
+      const { voice, ...bands } = this.bands.take();
+      this.port.postMessage({ level: scaled(voice), bands, time: currentTime });
     }
     return true;
   }

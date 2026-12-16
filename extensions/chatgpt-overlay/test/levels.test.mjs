@@ -23,3 +23,46 @@ test("the gate opens on voice, ignores a short click and low hum, and closes onl
   assert.equal(feed(0, 400).speaking, false);                 // a real pause closes it
   assert.equal(g.push(0, t).level, 0);                        // and the mouth gets no level while closed
 });
+
+import { Normaliser, Bands, visemeOf } from "../../../interface/js/voicegate.js";
+
+test("automatic gain: ChatGPT's quiet voice still opens the mouth wide, and silence stays shut", () => {
+  const n = new Normaliser();
+  let out = 0;
+  for (let i = 0; i < 200; i++) out = n.push(i % 10 < 7 ? 0.12 : 0.04);   // quiet speech, peaks 0.12
+  assert.ok(n.push(0.12) > 0.6, "quiet peaks reach a wide mouth");
+  assert.equal(n.push(0.005), 0, "noise below the floor is silence");
+  assert.ok(out >= 0);
+});
+
+// Synthetic sounds: a vowel is a 120 Hz voice through two formants (a sum of harmonics weighted by
+// their distance to F1 and F2); a sibilant is noise above 3 kHz.
+const RATE = 48000;
+function vowel(f1, f2, n = 2400) {
+  const weight = (f) => Math.exp(-(((f - f1) / 120) ** 2)) + 0.8 * Math.exp(-(((f - f2) / 150) ** 2)) + 0.02;
+  return Float32Array.from({ length: n }, (_, i) => {
+    let v = 0;
+    for (let h = 1; h * 120 < 5000; h++) v += weight(h * 120) * Math.sin((2 * Math.PI * h * 120 * i) / RATE);
+    return v * 0.05;
+  });
+}
+function hiss(n = 2400) {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const hp = new Bands(RATE).filters.hiss;
+  return Float32Array.from({ length: n }, () => hp.reduce((y, f) => f.step(y), rnd()) * 0.3);
+}
+function shape(samples, loud) {
+  const b = new Bands(RATE);
+  for (const x of samples) b.push(x);
+  return visemeOf({ loud, ...b.take() });
+}
+
+test("mouth shapes follow the sound: a wide, e/i teeth, o/u rounded, s teeth (approximate)", () => {
+  assert.equal(shape(vowel(800, 1200), 0.8), "D");            // a
+  assert.ok(["C", "B"].includes(shape(vowel(400, 2000), 0.8)), shape(vowel(400, 2000), 0.8));   // e / i
+  assert.ok(["E", "F"].includes(shape(vowel(450, 800), 0.8)), shape(vowel(450, 800), 0.8));     // o
+  assert.ok(["E", "F"].includes(shape(vowel(300, 700), 0.4)), shape(vowel(300, 700), 0.4));     // u, quieter
+  assert.equal(shape(hiss(), 0.5), "B");                       // s, sz
+  assert.equal(visemeOf({ loud: 0.1, closed: 1, open: 1, before: 0.7 }), "A");             // lips closing
+});

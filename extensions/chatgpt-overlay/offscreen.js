@@ -16,17 +16,16 @@ export async function listen(stream, { session, onEnded, playback = true }) {
   const ctx = new AudioContext({ latencyHint: 'interactive' });
   const source = ctx.createMediaStreamSource(stream);
   if (playback) source.connect(ctx.destination);           // the user keeps hearing ChatGPT
-  // Analysis on the voice band only, so clicks, chimes and hum weigh less; measured on the audio thread.
+  // Analysis on the audio thread: loudness on the voice band (so clicks, chimes and hum weigh less)
+  // and the energy in three bands, from which the mouth's shape is guessed.
   await ctx.audioWorklet.addModule(new URL('./meter-worklet.js', import.meta.url));
-  const high = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 180 });
-  const low = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 4000 });
   const meter = new AudioWorkletNode(ctx, 'alan-meter', { numberOfOutputs: 1 });
   const mute = new GainNode(ctx, { gain: 0 });             // keeps the meter in the graph, adds no sound
-  source.connect(high).connect(low).connect(meter).connect(mute).connect(ctx.destination);
+  source.connect(meter).connect(mute).connect(ctx.destination);
   meter.port.onmessage = ({ data }) => {
     // What is measured now is heard a little later: tell the receiver how much later.
     const delay = Math.round(((ctx.outputLatency || 0) + (ctx.baseLatency || 0)) * 1000);
-    channel.postMessage({ type: 'level', session, level: data.level, at: performance.timeOrigin + performance.now(), delay });
+    channel.postMessage({ type: 'level', session, level: data.level, bands: data.bands, at: performance.timeOrigin + performance.now(), delay });
   };
   let ended = false;
   const end = () => {

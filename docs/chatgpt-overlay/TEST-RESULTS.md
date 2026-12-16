@@ -12,6 +12,35 @@ Branch `feature/chatgpt-avatar-overlay`. Newest first; earlier results are kept 
 So **ChatGPT Voice itself, real tab capture, audible playback through speakers, real output latency,
 Home Assistant and the TV were not tested.** The manual procedure is in INSTALLATION.md §4.
 
+## 2026-12-16 — live Phase 1A validation on Kuba's Mac (in progress)
+
+Kuba ran the steps by hand on macOS with Google Chrome and the Alan Sanches ChatGPT Project (voice
+Arbor); the results below are what Kuba reported. This session cannot see or drive the Mac.
+
+| Step | Result |
+|---|---|
+| `serve.py --engine none` starts (`ALAN on http://127.0.0.1:8888/`) | PASS |
+| Extension loads unpacked, id `ongfmnfkkfmbgljnjimomcoamjfpmkko`, no errors | PASS |
+| App at `127.0.0.1:8888/?engine=chatgpt`: room renders, "ROZMOWA W CHATGPT · X ROZŁĄCZ", bridge connected ("KLIKNIJ IKONĘ ALANA NA CHATGPT") | PASS (screenshot) |
+| Capture starts on the ChatGPT project tab (Chrome's capture indicator on the tab) | PASS |
+| **Overlay inside chatgpt.com** receives levels | **FAIL**: it stayed on "Dźwięk podłączony — czekam na głos ChatGPT" and never moved. Cause (most likely): Chrome partitions BroadcastChannel for an extension frame inside a third-party page, so the offscreen document's channel did not reach it. The automated test had opened the overlay as a top-level tab and missed this. **Fixed** (below); not yet re-tested live. |
+| App window moves with ChatGPT's voice | PARTIAL: it moves, but **the mouth opened only slightly, with one shape, and sometimes not at all**. Cause: ChatGPT's captured voice is quiet against fixed loudness thresholds, and the shape came from loudness only. **Changed** (below); not yet re-tested live. |
+| Audible playback, interruption, microphone mute, fullscreen, Ukryj, Rozłącz/X, reload, second tab, Chrome restart, no `/chat` `/tts` `/stt` in the `serve.py` log | NOT YET TESTED |
+
+### Changes after the first live run (automated checks only so far)
+
+- **Levels reach the overlay through the service worker** (a `chrome.runtime` port, only the levels of
+  the capture of the overlay's own tab) instead of a BroadcastChannel. New e2e check with the overlay
+  inside the stand-in ChatGPT page's iframe: it moves with the voice (PASS; max level 0.86).
+- **Automatic gain** (`Normaliser` in `voicegate.js`): levels are scaled to the recent peak, so a quiet
+  voice still reaches the wide shapes; silence below a floor stays closed (unit test PASS).
+- **Mouth shapes from the sound, Rhubarb's letters estimated live.** The audio thread also measures four
+  bands (250–550 Hz, 600–1100 Hz, 1700–3000 Hz, above 3.5 kHz); `visemeOf` picks a shape: a → D,
+  e → C, i/y → B or C, o/u → E/F, s/sz/t → B, f/w → G, closing after a loud sound → A. Unit test on
+  synthetic vowels and hiss: PASS. This is an **approximation from the spectrum, not phoneme
+  recognition**, and it is not demonstrated on ChatGPT's real voice yet.
+- Bridge and app end-to-end: **27/27** (was 25). `npm test` 43/43; voice-gate unit tests 4/4; Python OK.
+
 ## 2026-12-16 — Alan 2.0, Phase 1A and first integration step
 
 Run: `node scripts/build-chatgpt-overlay.mjs && node extensions/chatgpt-overlay/test/e2e.cjs`.

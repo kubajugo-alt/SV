@@ -194,8 +194,31 @@ chrome.runtime.onConnectExternal.addListener(async (port) => {
   port.postMessage(await status());
 });
 
+// ── Overlays (Alan's room inside ChatGPT) ──────────────────────────────────────────────
+// An overlay is an extension frame inside chatgpt.com. There, Chrome partitions BroadcastChannel by
+// the top-level site, so the offscreen document's channel never reaches it (seen live on macOS).
+// So levels reach overlays through this worker: each connects a port, and gets only the levels of
+// the capture of its own tab.
+const overlays = new Set();
+
+chrome.runtime.onConnect.addListener((port) => {
+  const { sender } = port;
+  if (port.name !== 'alan-overlay' || sender?.id !== chrome.runtime.id || !sender.url?.startsWith(OVERLAY) || sender.tab?.id === undefined) {
+    port.disconnect();
+    return;
+  }
+  overlays.add(port);
+  port.onDisconnect.addListener(() => overlays.delete(port));
+});
+
+const number = (x) => (Number.isFinite(x) ? x : 0);
+
 new BroadcastChannel('alan-voice').addEventListener('message', ({ data }) => {
-  if (!apps.size || data?.type !== 'level' || !capture || data.session !== capture.session) return;
+  if (data?.type !== 'level' || !capture || data.session !== capture.session) return;
   const { level, at, delay } = data;
-  for (const port of apps) port.postMessage({ type: 'level', level, at, delay });
+  const bands = data.bands && Object.fromEntries(['closed', 'open', 'front', 'hiss'].map((k) => [k, number(data.bands[k])]));
+  for (const port of apps) port.postMessage({ type: 'level', level, at, delay, bands });
+  for (const port of overlays) {
+    if (port.sender.tab.id === capture.tab) port.postMessage({ type: 'level', session: capture.session, level, at, delay, bands });
+  }
 });

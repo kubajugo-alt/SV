@@ -128,6 +128,18 @@ const overlayState = () => ({ at: performance.timeOrigin + performance.now(), le
   check('overlay appears over the ChatGPT page, leaving the bottom strip free', Boolean(shown));
   const reachable = await page.evaluate(() => ['mic', 'end'].every((n) => { const el = document.getElementById(n); const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el; }));
   check("ChatGPT's own controls stay clickable under the overlay", reachable);
+  // The overlay inside chatgpt.com gets the voice too. (A BroadcastChannel did not reach this frame
+  // on the real site, where Chrome partitions it; levels now come through the service worker.)
+  const frame = page.frames().find((f) => f.url().endsWith('/overlay.html'));
+  const chatTab = frame ? await frame.evaluate(() => window.__alan.tab()) : null;
+  await harness.evaluate(([t]) => window.run(2, t, 's6'), [chatTab]);
+  await sleep(300);
+  const inFrame = frame ? await sample(frame, 2200, () => ({ level: window.__alan.signal.level, mouth: window.__alan.signal.mouth })) : [];
+  await harness.evaluate(() => window.stopAll());
+  await sleep(400);
+  check('the overlay inside the ChatGPT page moves with the voice', inFrame.some((s) => s.level > 0.2), `max ${Math.max(0, ...inFrame.map((s) => s.level)).toFixed(2)}`);
+  const shapes = [...new Set(inFrame.map((s) => s.mouth).filter(Boolean))];
+  check('the mouth takes shapes from the sound (bands reach the overlay)', shapes.length > 0, shapes.join(' '));
   await harness.evaluate(async () => { for (const t of await chrome.tabs.query({})) chrome.tabs.sendMessage(t.id, { type: 'alan:toggle' }).catch(() => {}); });
   await sleep(300);
   check('overlay hides at once (Alt+Shift+A does the same)', (await page.evaluate(() => document.getElementById('alan-chatgpt-overlay').style.display)) === 'none');

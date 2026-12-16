@@ -53,13 +53,25 @@ Nothing is merged into `main` and nothing is deployed. The phase-one prototype i
 - Docs: all five updated; new CAPABILITY-MATRIX.md, ROADMAP.md, SECURITY.md.
 - Not changed: `netlify/`, `serve.py` and the Python stack, `prompts/`, the deploy workflow.
 
+## Live validation on Kuba's Mac (in progress, TEST-RESULTS.md)
+
+- PASS: server, extension with its fixed id, the app in ChatGPT Mode connected to the bridge, capture
+  started on the ChatGPT project tab.
+- FAIL, then fixed (not re-tested live): the overlay inside chatgpt.com never received levels
+  (BroadcastChannel is partitioned there). Levels now go through a service-worker port.
+- PARTIAL, then changed (not re-tested live): in the app window the mouth opened only a little and in
+  one shape. Now: automatic gain, and shapes chosen from four frequency bands (Rhubarb's letters,
+  estimated live). Approximate, **not** phoneme-accurate, not yet shown on ChatGPT's real voice.
+- Not yet tested: playback quality, interruption, mute, fullscreen, hide, disconnect, reload, second
+  tab, restart, the server log check for paid calls.
+
 ## Test results (TEST-RESULTS.md)
 
-- Bridge and app end-to-end: **25/25**. Covers sessions, other tab, stale levels, disconnect,
+- Bridge and app end-to-end: **27/27** (adds the overlay inside the ChatGPT page's frame, and mouth shapes). Covers sessions, other tab, stale levels, disconnect,
   reconciliation, overlay and free strip, the app in ChatGPT Mode fed by the bridge (served by the real
   `serve.py --engine none`), X disconnect, no `/chat` `/tts` `/stt` requests, the usual mode
   unchanged, and no outside requests.
-- `npm test` 43/43; voice-gate unit tests 2/2; Python 96 OK (8 skipped).
+- `npm test` 43/43; voice-gate unit tests 4/4; Python 96 OK (8 skipped).
 
 ## Verified capabilities (automated, synthetic audio, headless Chromium)
 
